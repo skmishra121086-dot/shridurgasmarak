@@ -3,108 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Shri Durga Smarak Inter College</title>
+<title>श्री दुर्गा स्मारक इंटर कॉलेज - School App</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f9;margin:0;color:#333}
-header{background:#003366;color:#fff;text-align:center;padding:15px;border-bottom:4px solid #fc0}
-.badge{background:#fc0;color:#003366;padding:4px 10px;border-radius:10px;font-weight:bold;display:inline-block;margin-top:5px;font-size:12px}
-.box{max-width:880px;margin:10px auto;background:#fff;padding:14px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-h2{color:#003366;border-bottom:2px solid #eee;padding-bottom:4px;margin-top:0;font-size:17px}
-input,select{width:100%;padding:7px;margin:4px 0;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}
-.btn{width:100%;padding:10px;background:#25D366;color:#fff;border:none;font-size:15px;font-weight:bold;border-radius:5px;cursor:pointer;margin-top:5px}
-.sm{padding:4px 7px;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;text-decoration:none;display:inline-block;margin-right:2px}
-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
-th,td{border:1px solid #ddd;padding:5px;text-align:left}
-th{background:#003366;color:#fff}
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);justify-content:center;align-items:center}
-.rec{background:#fff;width:90%;max-width:450px;padding:15px;border:3px double #003366;border-radius:6px}
-.photo{width:75px;height:95px;border:1px solid #003366;float:right;text-align:center;font-size:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover}
-@media print{body *{visibility:hidden}#recModal,#recModal *{visibility:visible}#recModal{position:absolute;left:0;top:0;width:100%;background:#fff;display:block!important}.no-print{display:none!important}}
+:root{--p:#0f294a;--s:#eab308;--bg:#f1f5f9;--txt:#1e293b}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);margin:0;padding-bottom:70px;color:var(--txt)}
+header{background:linear-gradient(135deg,#0f294a,#1e40af);color:#fff;padding:12px;border-bottom:3px solid var(--s);position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:17px}
+.sub{font-size:11px;opacity:.9}
+.hbtn{background:rgba(255,255,255,.2);color:#fff;border:1px solid #fff5;padding:5px 9px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:bold}
+.wrap{max-width:980px;margin:10px auto;padding:0 10px}
+.tab{display:none}.tab.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.stat{background:#fff;padding:8px;border-radius:8px;text-align:center;box-shadow:0 2px 4px #0001;border-top:3px solid var(--p)}
+.stat b{display:block;font-size:16px;color:var(--p)}.stat span{font-size:10px;color:#64748b}
+.card{background:#fff;padding:14px;border-radius:10px;box-shadow:0 2px 6px #0001;margin-bottom:10px}
+h2{color:var(--p);margin:0 0 8px;font-size:15px;border-bottom:2px solid #f1f5f9;padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:7px}
+label{display:block;font-size:11px;font-weight:bold;color:#475569;margin-bottom:2px}
+input,select,textarea{width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px}
+.btn{width:100%;padding:10px;background:#16a34a;color:#fff;border:none;font-size:14px;font-weight:bold;border-radius:7px;cursor:pointer;margin-top:8px;text-align:center;text-decoration:none;display:block}
+.sm{padding:4px 7px;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:bold;text-decoration:none;display:inline-block;margin:1px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+th,td{padding:6px 4px;text-align:left;border-bottom:1px solid #e2e8f0}
+th{background:#f8fafc;color:var(--p)}
+.item-box{background:#f8fafc;border-left:4px solid var(--p);padding:8px;border-radius:5px;margin-bottom:6px;font-size:12.5px}
+.bnav{position:fixed;bottom:0;left:0;width:100%;background:#fff;display:flex;justify-content:space-around;border-top:1px solid #cbd5e1;padding:4px 0;z-index:60}
+.bnav button{background:none;border:none;color:#64748b;font-size:10px;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:3px}
+.bnav button.active{color:var(--p)}.bnav button span{font-size:14px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.75);justify-content:center;align-items:center;z-index:99;padding:8px}
+.doc-box{background:#fff;width:100%;max-width:500px;padding:15px;border:3px double var(--p);border-radius:9px;max-height:90vh;overflow-y:auto}
+.r-photo{width:70px;height:90px;border:1px solid var(--p);float:right;text-align:center;font-size:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-left:8px}
+.r-photo img{width:100%;height:100%;object-fit:cover}
+.adm-only{display:none}
+@media print{@page{size:auto;margin:6mm}body *{visibility:hidden}#docModal,#docModal *{visibility:visible}#docModal{position:absolute;left:0;top:0;width:100%;background:#fff;display:block!important}.no-print{display:none!important}}
 </style>
 </head>
 <body>
 <header>
-<h1 style="margin:0;font-size:20px">श्री दुर्गा स्मारक इंटर कॉलेज</h1>
-<div class="badge">⏰ 8:00 AM - 2:00 PM | प्रधानाचार्य: सुनील कुमार मिश्रा (9451120366)</div>
+<div><h1>श्री दुर्गा स्मारक इंटर कॉलेज</h1><div class="sub">प्रधानाचार्य: सुनील कुमार मिश्रा (9451120366) | 2026-27</div></div>
+<button type="button" class="hbtn" id="authBtn" onclick="toggleAdmin()">🔐 Admin Login</button>
 </header>
-<div class="box">
-<h2>📢 सूचना पट्ट एवं परीक्षा परिणाम</h2>
-<div style="background:#fff9e6;border-left:4px solid #f90;padding:7px;font-size:13px"><strong>📌 सूचना:</strong> सत्र 2026-27 प्रवेश प्रारंभ हैं। वार्षिक परीक्षा परिणाम विद्यालय कार्यालय से प्राप्त करें।</div>
+
+<div class="wrap">
+<!-- 1. HOME & NOTICE -->
+<div id="t1" class="tab active">
+<div class="stats">
+<div class="stat"><b id="stAdm">0</b><span>छात्र</span></div>
+<div class="stat"><b id="stFee">₹0</b><span>जमा फीस</span></div>
+<div class="stat"><b id="stDue" style="color:#dc2626">₹0</b><span>बकाया</span></div>
+<div class="stat"><b id="stTch">0</b><span>शिक्षक</span></div>
 </div>
-<div class="box">
+<div class="card">
+<h2>📢 सूचना पट्ट (Notice Board)</h2>
+<div class="adm-only" id="notForm" style="display:none;gap:5px;margin-bottom:8px"><input type="text" id="nTxt" placeholder="नया नोटिस लिखें..."><button type="button" class="sm" style="background:var(--p)" onclick="addHW('Notice')">+ जोड़ें</button></div>
+<div id="noticeList"></div>
+</div>
+<div class="card"><h2>🏫 विद्यालय जानकारी</h2><p style="font-size:13px;margin:0"><b>समय:</b> प्रातः 8:00 AM से अपराह्न 2:00 PM तक | नर्सरी से कक्षा 12 तक गुणवत्तापूर्ण शिक्षा।</p></div>
+</div>
+
+<!-- 2. ADMISSION -->
+<div id="t2" class="tab">
+<div class="card">
 <h2>🎓 ऑनलाइन प्रवेश आवेदन (2026-27)</h2>
-<input type="text" id="sName" placeholder="छात्र का नाम (Student Name)">
-<input type="text" id="fName" placeholder="पिता का नाम (Father's Name)">
-<input type="text" id="mName" placeholder="माता का नाम (Mother's Name)">
-<input type="date" id="dob">
-<select id="sClass">
-<option value="Nursery / LKG / UKG">Nursery / LKG / UKG</option>
-<option value="Class 1 to 5">Class 1 to 5</option>
-<option value="Class 6 to 8">Class 6 to 8</option>
-<option value="Class 9">Class 9</option>
-<option value="Class 10">Class 10</option>
-<option value="Class 11">Class 11</option>
-<option value="Class 12">Class 12</option>
-</select>
-<input type="tel" id="phone" placeholder="मोबाइल नंबर (Mobile No)">
-<input type="text" id="aadhaar" maxlength="12" placeholder="आधार नंबर (12 अंकों का Aadhaar No)">
-<input type="text" id="address" placeholder="पता / गाँव (Address)">
-<input type="file" id="sPhoto" accept="image/*" onchange="loadPhoto(this)">
-<button type="button" class="btn" onclick="sendData()">✅ सेव करें, रसीद देखें और WhatsApp भेजें</button>
+<div class="grid">
+<div><label>छात्र नाम *</label><input type="text" id="sName"></div>
+<div><label>पिता नाम *</label><input type="text" id="fName"></div>
+<div><label>माता नाम *</label><input type="text" id="mName"></div>
+<div><label>जन्मतिथि *</label><input type="date" id="dob"></div>
+<div><label>कक्षा *</label><select id="sClass"><option>Nursery / LKG / UKG</option><option>Class 1 to 5</option><option>Class 6 to 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option></select></div>
+<div><label>मोबाइल नं. *</label><input type="tel" id="phone" maxlength="10"></div>
+<div><label>आधार नं. (12 अंक) *</label><input type="text" id="aadhaar" maxlength="12"></div>
+<div><label>पता / गाँव *</label><input type="text" id="address"></div>
 </div>
-<div class="box">
-<h2>📋 प्रवेश सूची</h2>
-<button type="button" class="sm" style="background:#217346" onclick="getCSV()">📥 Excel</button>
-<button type="button" class="sm" style="background:#d9534f" onclick="clearData()">🗑️ साफ़ करें</button>
-<div style="overflow-x:auto">
-<table><thead><tr><th>रसीद</th><th>दिनांक</th><th>छात्र</th><th>पिता</th><th>माता</th><th>जन्मतिथि</th><th>कक्षा</th><th>मोबाइल</th><th>आधार</th><th>कार्यवाही</th></tr></thead><tbody id="tblBody"></tbody></table>
+<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><img id="prevImg" style="width:40px;height:50px;border:1px solid #ccc;object-fit:cover"><input type="file" id="sPhoto" accept="image/*" onchange="loadPhoto(this)" style="border:none"></div>
+<button type="button" class="btn" onclick="sendData()">✅ प्रवेश सेव करें और रसीद देखें</button>
+</div>
+<div class="card" id="stuListCard">
+<h2>📋 छात्र सूची एवं प्रिंट दस्तावेज़</h2>
+<div style="display:flex;gap:5px;margin-bottom:6px"><input type="text" id="q" onkeyup="draw()" placeholder="🔍 नाम, रसीद या आधार खोजें..."><button type="button" class="sm" style="background:#15803d" onclick="getCSV()">📥 Excel</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>पिता</th><th>कक्षा</th><th>मोबाइल</th><th>प्रिंट दस्तावेज़</th></tr></thead><tbody id="tblBody"></tbody></table></div>
 </div>
 </div>
-<div class="modal" id="recModal">
-<div class="rec">
-<h3 style="margin:0;color:#003366;text-align:center">श्री दुर्गा स्मारक इंटर कॉलेज (रसीद 2026-27)</h3><hr>
-<div class="photo" id="recPhotoBox">फोटो</div>
-<p id="recDetails" style="line-height:1.5;font-size:13px"></p>
-<div class="no-print" style="margin-top:10px;display:flex;gap:5px">
-<button type="button" class="btn" style="background:#003366;margin:0" onclick="window.print()">🖨️ प्रिंट</button>
-<a id="waLink" class="btn" style="text-align:center;text-decoration:none;margin:0">📲 WhatsApp</a>
-<button type="button" class="btn" style="background:#666;margin:0;width:auto" onclick="document.getElementById('recModal').style.display='none'">बंद</button>
+
+<!-- 3. FEES -->
+<div id="t3" class="tab">
+<div class="card adm-only">
+<h2>💰 फीस काउंटर</h2>
+<div class="grid">
+<div><label>रसीद नं. (SDS-101)</label><input type="text" id="feeRec"></div>
+<div><label>छात्र नाम *</label><input type="text" id="feeName"></div>
+<div><label>कक्षा *</label><input type="text" id="feeCls"></div>
+<div><label>अभिभावक मोबाइल *</label><input type="tel" id="feeMob" maxlength="10"></div>
+<div><label>माह / विवरण *</label><input type="text" id="feeMonth"></div>
+<div><label>कुल फीस (₹) *</label><input type="number" id="feeTot"></div>
+<div><label>छूट / Concession (₹)</label><input type="number" id="feeConc" value="0"></div>
+<div><label>जमा राशि / Paid (₹) *</label><input type="number" id="feeAmt"></div>
+</div>
+<button type="button" class="btn" style="background:var(--p)" onclick="addFee()">💳 फीस सेव करें और रसीद देखें</button>
+</div>
+<div class="card"><h2>🧾 फीस लेजर एवं बकाया रिमाइंडर</h2><div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>कुल</th><th>छूट</th><th>जमा</th><th>बकाया</th><th>कार्यवाही</th></tr></thead><tbody id="feeBody"></tbody></table></div></div>
+</div>
+
+<!-- 4. ATTENDANCE -->
+<div id="t4" class="tab"><div class="card"><h2>✅ दैनिक छात्र उपस्थिति</h2><div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>कक्षा</th><th>हाजिरी</th></tr></thead><tbody id="attBody"></tbody></table></div></div></div>
+
+<!-- 5. TEACHERS & SETTINGS -->
+<div id="t5" class="tab">
+<div class="card adm-only">
+<h2>👨‍🏫 शिक्षक एवं सैलरी जोड़ें</h2>
+<div class="grid"><input type="text" id="tName" placeholder="शिक्षक नाम *"><input type="text" id="tSub" placeholder="विषय / पद *"><input type="tel" id="tMob" placeholder="मोबाइल"><input type="number" id="tSal" placeholder="वेतन (₹)"><input type="number" id="tPaid" placeholder="भुगतान (₹)"></div>
+<button type="button" class="btn" style="background:var(--p)" onclick="addTeacher()">+ शिक्षक जोड़ें</button>
+</div>
+<div class="card"><h2>📋 शिक्षक एवं वेतन सूची</h2><div id="tchList"></div></div>
+<div class="card adm-only">
+<h2>⚙️ पब्लिक एक्सेस कंट्रोल (एडमिन अनुमति)</h2>
+<label><input type="checkbox" id="pList" onchange="savePerm()" style="width:auto"> छात्र सूची एवं प्रिंट दस्तावेज़ दिखाएं</label>
+<label><input type="checkbox" id="pFee" onchange="savePerm()" style="width:auto"> फीस विवरण टैब दिखाएं</label>
+<label><input type="checkbox" id="pTch" onchange="savePerm()" style="width:auto"> शिक्षक सूची टैब दिखाएं</label>
+<label><input type="checkbox" id="pHw" checked onchange="savePerm()" style="width:auto"> दैनिक गृहकार्य टैब दिखाएं</label>
 </div>
 </div>
+
+<!-- 6. HOMEWORK -->
+<div id="t6" class="tab">
+<div class="card adm-only">
+<h2>📚 नया गृहकार्य दें</h2>
+<div class="grid"><input type="text" id="hwCls" placeholder="कक्षा"><input type="text" id="hwSub" placeholder="विषय"></div>
+<textarea id="hwTxt" rows="2" placeholder="गृहकार्य लिखें..." style="margin-top:5px"></textarea>
+<button type="button" class="btn" onclick="addHW('Homework')">📌 होमवर्क पोस्ट करें</button>
 </div>
-<script>
-var phoneNo="919451120366";
-var scriptId="AKfycbxoYwe6W4pwcw5WlB5lcwaP278Aq4mFthK9cBT-7VygAD8-GJUVQjjXjJe6rAW8Du9Yqg";
-var sl=String.fromCharCode(47);
-var sheetApi="https:"+sl+sl+["script","google","com"].join(".")+sl+"macros"+sl+"s"+sl+scriptId+sl+"exec";
-var waBase="whatsapp:"+sl+sl+"send?phone=",currentPhoto="",list=new Array(),usedAadhaar=new Array();
-var nextSr=101;
-try{
-  var s=localStorage.getItem("sds_list");if(s)list=JSON.parse(s);
-  var ua=localStorage.getItem("sds_aadhaar");if(ua)usedAadhaar=JSON.parse(ua);
-  var savedSr=localStorage.getItem("sds_sr");if(savedSr)nextSr=parseInt(savedSr,10);
-}catch(e){}
-function loadPhoto(inp){if(inp.files&&inp.files[0]){var r=new FileReader();r.onload=function(e){var img=new Image();img.onload=function(){var c=document.createElement("canvas");c.width=120;c.height=150;c.getContext("2d").drawImage(img,0,0,120,150);currentPhoto=c.toDataURL("image/jpeg",0.7)};img.src=e.target.result};r.readAsDataURL(inp.files[0])}}
-function draw(){var b=document.getElementById("tblBody");b.innerHTML="";for(var i=0;i<list.length;i++){var r=list[i],tr=b.insertRow(i);tr.insertCell(0).textContent=r.id;tr.insertCell(1).textContent=r.d;tr.insertCell(2).textContent=r.n;tr.insertCell(3).textContent=r.f;tr.insertCell(4).textContent=r.m||"-";tr.insertCell(5).textContent=r.dob||"-";tr.insertCell(6).textContent=r.c;tr.insertCell(7).textContent=r.p;tr.insertCell(8).textContent=r.aa||"-";var td=tr.insertCell(9),btn=document.createElement("button");btn.textContent="🖨️";btn.className="sm";btn.style.background="#003366";btn.onclick=(function(x){return function(){openRec(x)}})(r);td.appendChild(btn);var a=document.createElement("a");a.href=r.w;a.textContent="📲";a.className="sm";a.style.background="#25D366";td.appendChild(a)}}
-function openRec(r){document.getElementById("recDetails").innerHTML="<b>रसीद:</b> "+r.id+"<br><b>दिनांक:</b> "+r.d+"<br><b>छात्र:</b> "+r.n+"<br><b>पिता:</b> "+r.f+"<br><b>माता:</b> "+(r.m||"-")+"<br><b>जन्मतिथि:</b> "+(r.dob||"-")+"<br><b>कक्षा:</b> "+r.c+"<br><b>मोबाइल:</b> "+r.p+"<br><b>आधार:</b> "+(r.aa||"-")+"<br><b>पता:</b> "+r.a;document.getElementById("recPhotoBox").innerHTML=r.img?"<img src='"+r.img+"'>":"फोटो";document.getElementById("waLink").href=r.w;document.getElementById("recModal").style.display="flex"}
-function sendData(){
-  var n=document.getElementById("sName").value.trim(),f=document.getElementById("fName").value.trim(),m=document.getElementById("mName").value.trim(),dob=document.getElementById("dob").value,c=document.getElementById("sClass").value,p=document.getElementById("phone").value.trim(),aa=document.getElementById("aadhaar").value.trim(),a=document.getElementById("address").value.trim();
-  if(!n||!f||!m||!dob||!p||!aa||!a){alert("कृपया सभी विवरण (आधार नंबर सहित) भरें!");return}
-  if(!/^\d{12}$/.test(aa)){alert("कृपया सही 12 अंकों का आधार नंबर दर्ज करें!");return}
-  for(var i=0;i<list.length;i++){if(list[i].aa===aa){alert("⚠️ यह आधार नंबर ("+aa+") पहले से रसीद नं. "+list[i].id+" ("+list[i].n+") में दर्ज है! एक आधार नंबर दो बार नहीं लग सकता।");return}}
-  if(usedAadhaar.indexOf(aa)>-1){alert("⚠️ यह आधार नंबर ("+aa+") पहले ही पंजीकृत हो चुका है!");return}
-  var dt=new Date(),dStr=dt.getDate()+sl+(dt.getMonth()+1)+sl+dt.getFullYear();var recNo="SDS-"+nextSr;nextSr++;
-  usedAadhaar.push(aa);
-  try{localStorage.setItem("sds_sr",nextSr);localStorage.setItem("sds_aadhaar",JSON.stringify(usedAadhaar))}catch(e){}
-  fetch(sheetApi+"?recNo="+encodeURIComponent(recNo)+"&date="+encodeURIComponent(dStr)+"&name="+encodeURIComponent(n)+"&father="+encodeURIComponent(f)+"&mother="+encodeURIComponent(m)+"&dob="+encodeURIComponent(dob)+"&sClass="+encodeURIComponent(c)+"&phone="+encodeURIComponent(p)+"&aadhaar="+encodeURIComponent(aa)+"&address="+encodeURIComponent(a),{mode:"no-cors"});
-  var wa=waBase+phoneNo+"&text="+encodeURIComponent("Admission ("+recNo+")\nName: "+n+"\nFather: "+f+"\nMother: "+m+"\nDOB: "+dob+"\nClass: "+c+"\nMobile: "+p+"\nAadhaar: "+aa+"\nAddress: "+a);
-  var entry={id:recNo,d:dStr,n:n,f:f,m:m,dob:dob,c:c,p:p,aa:aa,a:a,w:wa,img:currentPhoto};list.push(entry);try{localStorage.setItem("sds_list",JSON.stringify(list))}catch(e){}draw();
-  document.getElementById("sName").value="";document.getElementById("fName").value="";document.getElementById("mName").value="";document.getElementById("dob").value="";document.getElementById("phone").value="";document.getElementById("aadhaar").value="";document.getElementById("address").value="";document.getElementById("sPhoto").value="";currentPhoto="";openRec(entry);
-}
-function getCSV(){if(!list.length)return alert("सूची खाली है!");var csv="ReceiptNo,Date,Student,Father,Mother,DOB,Class,Mobile,Aadhaar,Address\n";for(var i=0;i<list.length;i++){var r=list[i];csv+='"'+r.id+'","'+r.d+'","'+r.n+'","'+r.f+'","'+(r.m||"")+'","'+(r.dob||"")+'","'+r.c+'","'+r.p+'","'+(r.aa||"")+'","'+r.a+'"\n'}var a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(csv);a.download="Admission_List.csv";a.click()}
-function clearData(){if(confirm("सूची साफ़ करें?")){list=new Array();localStorage.removeItem("sds_list");draw()}}
-draw();
-</script>
-</body>
-</html>
+<div class="card"><h2>📝 दैनिक गृहकार्य बोर्ड</h2><div id="hwList"></div></div>
+</div>
+</div>
+
+<nav class="bnav no-print">
+<button type="button" class="active" onclick="goTab('t1',0)"><span>🏠</span>होम</button>
+<button type="button" onclick="goTab('t2',1)"><span>🎓</span>प्रवेश</button>
