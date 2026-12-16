@@ -44,9 +44,7 @@ th{background:#f8fafc;color:var(--p)}
 <div><h1>श्री दुर्गा स्मारक इंटर कॉलेज</h1><div class="sub">प्रधानाचार्य: सुनील कुमार मिश्रा (9451120366) | 2026-27</div></div>
 <button type="button" class="hbtn" id="authBtn" onclick="toggleAdmin()">🔐 Admin Login</button>
 </header>
-
 <div class="wrap">
-<!-- 1. HOME & NOTICE -->
 <div id="t1" class="tab active">
 <div class="stats">
 <div class="stat"><b id="stAdm">0</b><span>छात्र</span></div>
@@ -61,8 +59,6 @@ th{background:#f8fafc;color:var(--p)}
 </div>
 <div class="card"><h2>🏫 विद्यालय जानकारी</h2><p style="font-size:13px;margin:0"><b>समय:</b> प्रातः 8:00 AM से अपराह्न 2:00 PM तक | नर्सरी से कक्षा 12 तक गुणवत्तापूर्ण शिक्षा।</p></div>
 </div>
-
-<!-- 2. ADMISSION -->
 <div id="t2" class="tab">
 <div class="card">
 <h2>🎓 ऑनलाइन प्रवेश आवेदन (2026-27)</h2>
@@ -85,8 +81,6 @@ th{background:#f8fafc;color:var(--p)}
 <div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>पिता</th><th>कक्षा</th><th>मोबाइल</th><th>प्रिंट दस्तावेज़</th></tr></thead><tbody id="tblBody"></tbody></table></div>
 </div>
 </div>
-
-<!-- 3. FEES -->
 <div id="t3" class="tab">
 <div class="card adm-only">
 <h2>💰 फीस काउंटर</h2>
@@ -104,11 +98,7 @@ th{background:#f8fafc;color:var(--p)}
 </div>
 <div class="card"><h2>🧾 फीस लेजर एवं बकाया रिमाइंडर</h2><div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>कुल</th><th>छूट</th><th>जमा</th><th>बकाया</th><th>कार्यवाही</th></tr></thead><tbody id="feeBody"></tbody></table></div></div>
 </div>
-
-<!-- 4. ATTENDANCE -->
 <div id="t4" class="tab"><div class="card"><h2>✅ दैनिक छात्र उपस्थिति</h2><div style="overflow-x:auto"><table><thead><tr><th>रसीद</th><th>छात्र</th><th>कक्षा</th><th>हाजिरी</th></tr></thead><tbody id="attBody"></tbody></table></div></div></div>
-
-<!-- 5. TEACHERS & SETTINGS -->
 <div id="t5" class="tab">
 <div class="card adm-only">
 <h2>👨‍🏫 शिक्षक एवं सैलरी जोड़ें</h2>
@@ -124,8 +114,6 @@ th{background:#f8fafc;color:var(--p)}
 <label><input type="checkbox" id="pHw" checked onchange="savePerm()" style="width:auto"> दैनिक गृहकार्य टैब दिखाएं</label>
 </div>
 </div>
-
-<!-- 6. HOMEWORK -->
 <div id="t6" class="tab">
 <div class="card adm-only">
 <h2>📚 नया गृहकार्य दें</h2>
@@ -136,7 +124,8 @@ th{background:#f8fafc;color:var(--p)}
 <div class="card"><h2>📝 दैनिक गृहकार्य बोर्ड</h2><div id="hwList"></div></div>
 </div>
 </div>
-
 <nav class="bnav no-print">
 <button type="button" class="active" onclick="goTab('t1',0)"><span>🏠</span>होम</button>
 <button type="button" onclick="goTab('t2',1)"><span>🎓</span>प्रवेश</button>
+<button type="button" id="navFee" onclick="goTab('t3',2)"><span>💰</span>फीस</button>
+<button type="button" class="adm-only" onclick="goTab('t4',3)"><span>✅</span>हाजिरी</button>
