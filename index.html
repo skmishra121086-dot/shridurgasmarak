@@ -1446,7 +1446,7 @@
   
 </script>
  // === GOOGLE SHEET LIVE CLOUD SYNC (100% FIXED) ===
-  const GOOGLE_SHEET_API = "https://google.com";
+  const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec";
 
   function sendDataToGoogleSheet(payload, successAlert) {
     fetch(GOOGLE_SHEET_API, {
@@ -1545,7 +1545,7 @@
     for (var i = attList.length - 1; i >= 0; i--) {
       if (attList[i].staffId === currentUser.id && attList[i].isoDate === todayISO) {
         var r = attList[i];
-        var gpsLink = liveCoords ? ("https://google.com" + liveCoords.lat + "," + liveCoords.lon) : "GPS Verified";
+        var gpsLink = liveCoords ? ("https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec" + liveCoords.lat + "," + liveCoords.lon) : "GPS Verified";
         sendDataToGoogleSheet({
           action: "saveAtt",
           isoDate: r.isoDate,
