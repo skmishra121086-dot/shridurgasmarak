@@ -1156,7 +1156,8 @@
       name: currentUser.name,
       post: currentUser.post,
       selfie: pic || 'Selfie Verified',
-      map: 'https://google.com' + liveCoords.lat + ',' + liveCoords.lon,
+    
+  map: 'https://google.com' + liveCoords.lat + ',' + liveCoords.lon,
       status: 'उपस्थित (P)'
     };
 
@@ -1444,16 +1445,22 @@
 
   
 </script>
-// === GOOGLE SHEET LIVE CLOUD SYNC (V4 ERP) ===
-  const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec ";
+ // === GOOGLE SHEET LIVE CLOUD SYNC (100% FIXED) ===
+  const GOOGLE_SHEET_API = "https://google.com";
 
-  function pushToCloud(payload) {
+  function sendDataToGoogleSheet(payload, successAlert) {
     fetch(GOOGLE_SHEET_API, {
       method: "POST",
       mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
-    }).catch(function(err) { console.log("Cloud Sync Error:", err); });
+    })
+    .then(function() {
+      if (successAlert) alert(successAlert);
+    })
+    .catch(function(err) {
+      alert("Google Sheet कनेक्शन त्रुटि: " + err);
+    });
   }
 
   function syncFromCloud() {
@@ -1502,13 +1509,13 @@
         populateSingleStaffDropdown();
         refreshAttendanceView();
       })
-      .catch(function() { console.log("Offline mode active"); });
+      .catch(function(e) { console.log("Sync Error:", e); });
   }
 
-  // पुराने saveStaff और उपस्थिति फ़ंक्शन को Google Sheet से ऑटो-लिंक करें
-  var origSaveStaff = saveStaff;
+  // Staff सेव करते ही Google Sheet के 'Staff' टैब में भेजें
+  var oldSaveStaff = saveStaff;
   saveStaff = function() {
-    var itemPayload = {
+    var stfPayload = {
       action: "saveStaff",
       id: document.getElementById('stfId').value.trim(),
       name: document.getElementById('stfName').value.trim(),
@@ -1517,29 +1524,65 @@
       user: document.getElementById('stfUser').value.trim(),
       pass: document.getElementById('stfPass').value.trim()
     };
-    origSaveStaff();
-    if (itemPayload.id && itemPayload.name) pushToCloud(itemPayload);
+    oldSaveStaff();
+    if (stfPayload.id && stfPayload.name && stfPayload.mob) {
+      sendDataToGoogleSheet(stfPayload, "☁️ डेटा Google Sheet (Staff) में भी भेज दिया गया!");
+    }
   };
 
-  var origMarkSingle = markSingleByAdmin;
-  markSingleByAdmin = function(staffId, statusText) {
-    origMarkSingle(staffId, statusText);
-    var selDate = document.getElementById('adminAttDate').value || getTodayISO();
-    var rec = attList.find(function(x) { return x.staffId === staffId && x.isoDate === selDate; });
-    if (rec) pushToCloud(Object.assign({ action: "saveAtt" }, rec));
-  };
+  // Selfie व GPS उपस्थिति लगाते ही Google Sheet के 'Attendance' टैब में भेजें
+  var oldCaptureSelfie = captureSelfieAndMark;
+ 
 
-  var origCaptureSelfie = captureSelfieAndMark;
-  captureSelfieAndMark = function() {
-    origCaptureSelfie();
+
+
+
+
+
+ captureSelfieAndMark = function() {
+    oldCaptureSelfie();
     var todayISO = getTodayISO();
-    var rec = attList.find(function(x) { return x.staffId === currentUser.id && x.isoDate === todayISO; });
-    if (rec) {
-      var cleanRec = Object.assign({ action: "saveAtt" }, rec);
-      if (cleanRec.selfie && cleanRec.selfie.indexOf('data:image') === 0) {
-        cleanRec.selfie = "Selfie Verified (Live)";
+    for (var i = attList.length - 1; i >= 0; i--) {
+      if (attList[i].staffId === currentUser.id && attList[i].isoDate === todayISO) {
+        var r = attList[i];
+        var gpsLink = liveCoords ? ("https://google.com" + liveCoords.lat + "," + liveCoords.lon) : "GPS Verified";
+        sendDataToGoogleSheet({
+          action: "saveAtt",
+          isoDate: r.isoDate,
+          time: r.time,
+          staffId: r.staffId,
+          name: r.name,
+          post: r.post,
+          selfie: "Selfie & GPS Verified",
+          map: gpsLink,
+          status: r.status
+        }, "☁️ आपकी उपस्थिति Google Sheet में लाइव सेव हो गई!");
+        break;
       }
-      pushToCloud(cleanRec);
+    }
+  };
+
+  // Admin द्वारा लगाई गई उपस्थिति भी Google Sheet में भेजें
+  var oldMarkSingle = markSingleByAdmin;
+  markSingleByAdmin = function(staffId, statusText) {
+    oldMarkSingle(staffId, statusText);
+    var selDate = document.getElementById('adminAttDate').value || getTodayISO();
+    for (var i = attList.length - 1; i >= 0; i--) {
+      if (attList[i].staffId === staffId && attList[i].isoDate === selDate) {
+        var r = attList[i];
+        sendDataToGoogleSheet({
+          action: "saveAtt",
+          isoDate: r.isoDate,
+          time: r.time,
+          staffId: r.staffId,
+          name: r.name,
+          post: r.post,
+          selfie: r.selfie,
+          map: "Admin Panel",
+          status: r.status
+        }, "");
+        break;
+      }
     }
   };
 
@@ -1547,5 +1590,7 @@
     bootApp();
     syncFromCloud();
   };
+</script>
+
 </body>
 </html>
