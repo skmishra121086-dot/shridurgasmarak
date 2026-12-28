@@ -1450,6 +1450,19 @@
 
   window.onload = bootApp;
 </script>
+// 1. Google Sheet का लिंक यहाँ डालें
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbywxY8_gHAQ3nEF6fuSvSgQLB8gOYbyegNXWAlxCF2xXS18ubHQrd1SfcGr5ikh_oPB/exec";
 
+// 2. Google Sheet पर डेटा भेजने का फंक्शन
+function sendToGoogleSheet(dataObject) {
+  fetch(GOOGLE_SHEET_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(dataObject)
+  })
+  .then(() => console.log("Google Sheet में डेटा सेव हो गया!"))
+  .catch(err => console.error("Error:", err));
+}
 </body>
 </html>
