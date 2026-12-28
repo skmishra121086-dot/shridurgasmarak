@@ -303,8 +303,10 @@
 
       <table id="attTable">
         <thead>
-          <tr id="attTableHead">
-            <th class="admin-only-col" style="display:none;">चुनें</th>
+          
+<tr id="attTableHead">
+  <th class="admin-only-col" style="display:none;"><input type="checkbox" id="attSelectAll" onclick="toggleAllAttCheckboxes(this)"> चुनें</th>
+
             <th>दिनांक व समय</th>
             <th>स्टाफ ID व नाम</th>
             <th>पद</th>
@@ -1372,7 +1374,104 @@ win.document.write('</body></html>'); win.document.close(); win.print();
     window.open('https://wa.me' + encodeURIComponent(sName + '\n' + msg), '_blank');
   }
 
-  window.onload = function() {
+function toggleAllAttCheckboxes(masterChk) {
+    var boxes = document.querySelectorAll('.att-chk');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].checked = masterChk.checked;
+    }
+  }
+
+  function formatDateAnd12HrTime(isoDateStr, rawTimeStr) {
+    var formattedDate = isoDateStr || '';
+    if (formattedDate && formattedDate.indexOf('-') === 4) {
+      var parts = formattedDate.split('-');
+      if (parts.length === 3) {
+        formattedDate = parts[2] + '-' + parts[1] + '-' + parts[0]; // DD-MM-YYYY
+      }
+    }
+
+    var timePart = '';
+    if (rawTimeStr) {
+      var match = String(rawTimeStr).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm|AM|PM)?/);
+      if (match) {
+        var hrs = parseInt(match[1], 10);
+        var mins = match[2];
+        var secs = match[3] || '00';
+        var ampm = match[4] ? match[4].toLowerCase() : '';
+
+        if (!ampm) {
+          ampm = hrs >= 12 ? 'pm' : 'am';
+          hrs = hrs % 12;
+          hrs = hrs ? hrs : 12;
+        }
+        var hrsStr = hrs < 10 ? '0' + hrs : '' + hrs;
+        timePart = ' (' + hrsStr + ':' + mins + ':' + secs + ' ' + ampm + ')';
+      }
+    }
+    return formattedDate + timePart;
+  }
+
+  renderAttendanceLog = function() {
+    var tbody = document.getElementById('attBody');
+    tbody.innerHTML = '';
+    var selectAllBox = document.getElementById('attSelectAll');
+    if (selectAllBox) selectAllBox.checked = false;
+
+    var isAdmin = (currentUser.role === 'admin');
+    var flt = document.getElementById('filterPost').value;
+    var todayISO = getTodayISO();
+
+    // 1 माह (30 दिन) पहले की तारीख निकालें
+    var oneMonthAgo = new Date();
+    oneMonthAgo.setDate(oneMonthAgo.getDate() - 30);
+    var minMonthISO = oneMonthAgo.toISOString().slice(0, 10);
+
+    for (var i = attList.length - 1; i >= 0; i--) {
+      var a = attList[i];
+      if (!isAdmin) {
+        if (a.staffId !== currentUser.id) continue;
+        if (a.isoDate !== todayISO) continue;
+      } else {
+        if (flt !== 'ALL' && a.post !== flt) continue;
+        if (a.isoDate && a.isoDate < minMonthISO) continue; // केवल पिछले 1 माह की उपस्थिति दिखाएं
+      }
+
+      var tr = document.createElement('tr');
+      if (isAdmin) {
+        var td0 = document.createElement('td');
+        var chk = document.createElement('input');
+        chk.type = 'checkbox'; chk.className = 'att-chk'; chk.setAttribute('data-idx', i);
+        td0.appendChild(chk); tr.appendChild(td0);
+      }
+
+      var td1 = document.createElement('td');
+      td1.innerText = formatDateAnd12HrTime(a.isoDate, a.time);
+      tr.appendChild(td1);
+
+      var td2 = document.createElement('td'); td2.innerText = a.staffId + ' - ' + a.name; tr.appendChild(td2);
+      var td3 = document.createElement('td'); td3.innerText = a.post; tr.appendChild(td3);
+
+      var td4 = document.createElement('td');
+      if (a.selfie && a.selfie.indexOf('data:image') === 0) {
+        var im = document.createElement('img'); im.src = a.selfie; im.className = 'thumb'; td4.appendChild(im);
+      } else { td4.innerText = a.selfie || '-'; }
+      tr.appendChild(td4);
+
+      var td5 = document.createElement('td');
+      if (a.map && a.map.indexOf('http') === 0) {
+        var lnk = document.createElement('a'); lnk.href = a.map; lnk.target = '_blank'; lnk.innerText = '📍 मैप देखें'; td5.appendChild(lnk);
+      } else { td5.innerText = a.map || 'Admin Panel'; }
+      tr.appendChild(td5);
+
+      var td6 = document.createElement('td'); td6.innerText = a.status; td6.style.fontWeight = 'bold';
+      td6.style.color = (a.status.indexOf('उपस्थित') === 0) ? '#16a34a' : '#dc2626';
+      tr.appendChild(td6);
+
+      for (var k = 0; k < dynCols.att.length; k++) { var tdC = document.createElement('td'); tdC.innerText = '-'; tr.appendChild(tdC); }
+      tbody.appendChild(tr);
+    }
+  }; 
+ window.onload = function() {
     bootApp();
     syncFromCloud();
     openLogin();
