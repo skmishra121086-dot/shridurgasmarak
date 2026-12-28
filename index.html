@@ -1,4 +1,3 @@
-Part-1
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -140,7 +139,6 @@ Part-1
         <div class="stat-circle"><h3 id="statComp">12 / 11</h3><p>5. कुल शिकायत / निस्तारण</p></div>
       </div>
     </section>
-
     <!-- 5. स्टाफ एवं शिक्षक प्रबंधन -->
     <section id="staffPanel" class="panel">
       <div class="print-only-header">
@@ -148,7 +146,6 @@ Part-1
         <p class="pr-school-sess">सत्र: 2026-2027</p>
         <h3>स्टाफ एवं शिक्षक विवरण पंजिका</h3>
       </div>
-
       <div class="panel-head">
         <h2>5. स्टाफ एवं शिक्षक प्रबंधन (ऑटो ID व पासवर्ड सहित)</h2>
         <div class="no-print">
@@ -163,7 +160,6 @@ Part-1
           </select>
         </div>
       </div>
-
       <div class="grid no-print" id="staffFormGrid">
         <div class="field"><label>1. यूनिक स्टाफ ID (ऑटो) *</label><input type="text" id="stfId"></div>
         <div class="field"><label>2. स्टाफ का नाम *</label><input type="text" id="stfName" placeholder="पूरा नाम"></div>
@@ -183,7 +179,6 @@ Part-1
         <div class="field"><label>8. स्टाफ हस्ताक्षर</label><input type="file" id="stfSign" accept="image/*"></div>
       </div>
       <div class="grid no-print" id="staffCustomInputs"></div>
-
       <div class="btn-bar no-print" id="staffCmdBar">
         <button class="btn b-blue" onclick="saveStaff()">+ स्टाफ सेव / अपडेट करें (ऑटो क्लियर)</button>
         <button class="btn b-purple" onclick="generateStaffIDCard()">🪪 Staff ID कार्ड बनाएं</button>
@@ -193,7 +188,6 @@ Part-1
         <button class="btn b-green" onclick="exportExcelWithSign('staffTable', 'Staff_Records', 'स्टाफ एवं शिक्षक विवरण')">A4 Excel (All Border)</button>
         <button class="btn b-wa" onclick="sendWA('स्टाफ रिकॉर्ड जारी किया गया।')">WhatsApp रसीद</button>
       </div>
-
       <table id="staffTable">
         <thead>
           <tr id="staffTableHead">
@@ -243,17 +237,6 @@ Part-1
         </div>
       </div>
 
-
-
-
-
-
-
-
-
-
-
-Part-2
       <div class="box-highlight no-print" id="staffSelfBox">
         <p id="ruleBanner" style="margin-bottom:10px; font-weight:bold; color:#1e3a8a;"></p>
         <div class="btn-bar">
@@ -449,12 +432,6 @@ Part-2
 
   </main>
 </div>
-
-
-
-
-
-Part-3
 <!-- लॉगिन मोडल -->
 <div id="loginModal" class="modal">
   <div class="modal-box">
@@ -653,17 +630,6 @@ Part-3
   }
 
 
-
-
-
-
-
-
-
-
-
-
-Part-4
   function applyRoleUI() {
     var isAdmin = (currentUser.role === 'admin');
     document.getElementById('adminBulkBox').style.display = isAdmin ? 'block' : 'none';
@@ -846,14 +812,6 @@ Part-4
     });
   }
 
-
-
-
-
-
-
-
-Part-5
   function renderStaff() {
     var tbody = document.getElementById('staffBody');
     tbody.innerHTML = '';
@@ -1046,19 +1004,6 @@ Part-5
   }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-Part-6
   function markSingleByAdmin(staffId, statusText) {
     var selDate = document.getElementById('adminAttDate').value || getTodayISO();
     var stf = null;
@@ -1336,18 +1281,6 @@ Part-6
         else aDays++;
       }
 
-
-
-
-
-
-
-
-
-
-Part-7
-
-
       var totalDays = pDays + aDays;
       var percent = totalDays > 0 ? Math.round((pDays / totalDays) * 100) + '%' : '0%';
 
@@ -1512,7 +1445,7 @@ Part-7
   
 </script>
 // === GOOGLE SHEET LIVE CLOUD SYNC (V4 ERP) ===
-  const GOOGLE_SHEET_API = "यहाँ_अपना_WEB_APP_URL_डालें";
+  const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec ";
 
   function pushToCloud(payload) {
     fetch(GOOGLE_SHEET_API, {
