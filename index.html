@@ -1,1469 +1,208 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>स्मार्ट स्कूल एवं स्टाफ ERP सिस्टम (V4 - Geo-Fenced)</title>
-<style>
-  :root {
-    --primary: #1e3a8a;
-    --bg: #f1f5f9;
-    --shape: 50%;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-  body { background: var(--bg); color: #1e293b; }
-
-  header {
-    background: var(--primary); color: #fff; padding: 12px 20px;
-    display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
-  }
-  .logo-area img { width: 62px; height: 62px; border-radius: 50%; background: #fff; padding: 3px; object-fit: cover; }
-  .title-area { text-align: center; }
-  .title-area h1 { font-size: 22px; }
-  .title-area p { font-size: 13px; background: rgba(255,255,255,0.2); padding: 2px 12px; border-radius: 12px; display: inline-block; margin-top: 4px; }
-  .login-area {
-    display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.15);
-    padding: 6px 14px; border-radius: 25px; cursor: pointer;
-  }
-  .login-area img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; object-fit: cover; }
-
-  .layout { display: flex; min-height: calc(100vh - 86px); }
-  .sidebar { width: 245px; background: #0f172a; color: #fff; padding: 12px 0; flex-shrink: 0; }
-  .sidebar button {
-    width: 100%; background: none; border: none; color: #cbd5e1; padding: 12px 16px;
-    text-align: left; font-size: 14px; cursor: pointer; border-left: 4px solid transparent;
-  }
-  .sidebar button:hover, .sidebar button.active { background: #1e293b; color: #fff; border-left-color: #38bdf8; }
-  .main { flex-grow: 1; padding: 20px; overflow-x: auto; }
-
-  .stats-wrap { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-top: 15px; }
-  .stat-circle {
-    width: 165px; height: 165px; background: #fff; border: 4px solid var(--primary);
-    border-radius: var(--shape); display: flex; flex-direction: column;
-    justify-content: center; align-items: center; text-align: center; padding: 10px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-  }
-  .stat-circle h3 { font-size: 19px; color: var(--primary); margin-bottom: 4px; }
-  .stat-circle p { font-size: 12px; font-weight: bold; color: #475569; }
-
-  .panel { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
-  .panel.active { display: block; }
-  .panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 15px; }
-  .field { display: flex; flex-direction: column; }
-  .field label { font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #334155; }
-  .field input, .field select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; }
-
-  .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
-  .btn { padding: 7px 12px; border: none; border-radius: 5px; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .b-blue { background: #2563eb; }
-  .b-green { background: #16a34a; }
-  .b-red { background: #dc2626; }
-  .b-orange { background: #d97706; }
-  .b-wa { background: #22c55e; }
-  .b-purple { background: #7c3aed; }
-
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-  table, th, td { border: 1px solid #64748b; }
-  th, td { padding: 8px; text-align: left; vertical-align: middle; }
-  th { background: #f1f5f9; }
-  .thumb { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; border: 1px solid #ccc; }
-
-  .box-highlight { background: #eff6ff; border: 1px solid #93c5fd; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
-  .geo-box { background: #fefce8; border: 1px solid #fde047; padding: 15px; border-radius: 8px; margin-top: 15px; }
-  .summary-box { background: #f8fafc; border: 2px solid #cbd5e1; padding: 15px; border-radius: 8px; margin-top: 25px; }
-  video, canvas { width: 200px; height: 150px; border: 2px solid #1e3a8a; border-radius: 6px; background: #000; display: none; margin-top: 8px; }
-
-  .print-only-header, .print-only-footer { display: none; }
-
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); justify-content: center; align-items: center; z-index: 999; }
-  .modal-box { background: #fff; padding: 24px; border-radius: 10px; width: 340px; text-align: center; }
-  .id-card-preview {
-    border: 3px solid var(--primary); border-radius: 10px; padding: 15px; background: #fff;
-    text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  }
-
-  @media print {
-    .sidebar, header, .btn-bar, .no-print { display: none !important; }
-    .main { padding: 0; }
-    .panel { box-shadow: none; border: none; }
-    .print-only-header {
-      display: block !important; text-align: center; border-bottom: 2px solid #000;
-      padding-bottom: 10px; margin-bottom: 15px;
-    }
-    .print-only-footer {
-      display: flex !important; justify-content: flex-end; margin-top: 40px; padding-right: 20px;
-    }
-    .seal-box { text-align: center; width: 200px; }
-    .seal-box img { width: 110px; height: 55px; object-fit: contain; display: block; margin: 0 auto 4px auto; }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Attendance Portal - Shri Durga Smarak Inter College</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: #f0f4f8; color: #1e293b; padding: 15px; }
+    .container { max-width: 550px; margin: 15px auto; background: #ffffff; padding: 22px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+    .header { text-align: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 18px; }
+    .header h2 { margin: 0; color: #1e3a8a; font-size: 20px; }
+    .header p { margin: 5px 0 0; color: #64748b; font-size: 13px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155; }
+    input, select { width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; }
+    input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+    .btn { width: 100%; padding: 13px; background: #16a34a; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn:hover { background: #15803d; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .status-msg { margin-top: 14px; padding: 12px; border-radius: 8px; text-align: center; font-weight: 600; display: none; font-size: 14px; }
+    .success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .history-box { margin-top: 22px; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+    .history-box h3 { font-size: 15px; margin: 0 0 10px; color: #334155; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px; text-align: left; }
+    th { background: #f8fafc; color: #475569; }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo-area"><img id="hdrLogo" src="https://placeholder.com" alt="Logo"></div>
-  <div class="title-area">
-    <h1 id="hdrSchool">आदर्श विद्या मंदिर इंटर कॉलेज</h1>
-    <p id="hdrSession">सत्र: 2026-2027</p>
+<div class="container">
+  <div class="header">
+    <h2>श्री दुर्गा स्मारक इण्टर मीडिएट कॉलेज</h2>
+    <p>स्टाफ लाइव उपस्थिति पोर्टल (Staff Attendance)</p>
   </div>
-  <div class="login-area" onclick="openLogin()">
-    <img id="hdrUserImg" src="https://placeholder.com" alt="User">
-    <div>
-      <strong id="hdrUserName">Admin (1234)</strong><br>
-      <small id="hdrUserRole">लॉगिन बदलें</small>
+
+  <form id="attendanceForm">
+    <div class="form-group">
+      <label>तारीख (Date)</label>
+      <input type="date" id="attDate" required />
     </div>
-  </div>
-</header>
 
-<div class="layout">
-  <nav class="sidebar" id="sideMenu">
-    <button class="active" onclick="openTab('dashPanel', this)">🏠 मुख्य डैशबोर्ड</button>
-    <button data-admin="1" onclick="openTab('staffPanel', this)">5. स्टाफ एवं शिक्षक प्रबंधन</button>
-    <button onclick="openTab('attPanel', this)">7. दैनिक उपस्थिति व समरी चार्ट</button>
-    <button data-admin="1" onclick="openTab('masterPanel', this)">10. मास्टर सेटिंग्स</button>
-    <button onclick="openLogin()">🔐 लॉगिन बदलें</button>
-  </nav>
+    <div class="form-group">
+      <label>स्टाफ आईडी (Staff ID)</label>
+      <input type="text" id="staffId" placeholder="जैसे: STF-01" required />
+    </div>
 
-  <main class="main">
+    <div class="form-group">
+      <label>स्टाफ का पूरा नाम (Staff Name)</label>
+      <input type="text" id="staffName" placeholder="अपना पूरा नाम लिखें" required />
+    </div>
 
-    <!-- डैशबोर्ड -->
-    <section id="dashPanel" class="panel active">
-      <div class="panel-head"><h2>स्कूल की लाइव प्रगति रिपोर्ट</h2></div>
-      <div class="stats-wrap">
-        <div class="stat-circle"><h3 id="statStu">000 / 000</h3><p>1. कुल प्रवेशित छात्र / उपस्थिति</p></div>
-        <div class="stat-circle"><h3 id="statStaff">0 / 0</h3><p>2. कुल अध्यापक / आज उपस्थित</p></div>
-        <div class="stat-circle"><h3 id="statPaid">₹000</h3><p>3. कुल प्राप्त फीस</p></div>
-        <div class="stat-circle"><h3 id="statDue">₹000</h3><p>4. कुल बकाया फीस</p></div>
-        <div class="stat-circle"><h3 id="statComp">00 / 00</h3><p>5. कुल शिकायत / निस्तारण</p></div>
-      </div>
-    </section>
-
-    <!-- 5. स्टाफ एवं शिक्षक प्रबंधन -->
-    <section id="staffPanel" class="panel">
-      <div class="print-only-header">
-        <h2 class="pr-school-name">आदर्श विद्या मंदिर इंटर कॉलेज</h2>
-        <p class="pr-school-sess">सत्र: 2026-2027</p>
-        <h3>स्टाफ एवं शिक्षक विवरण पंजिका</h3>
-      </div>
-
-      <div class="panel-head">
-        <h2>5. स्टाफ एवं शिक्षक प्रबंधन (ऑटो ID व पासवर्ड सहित)</h2>
-        <div class="no-print">
-          <label><strong>पद फ़िल्टर: </strong></label>
-          <select id="staffMgmtFilter" onchange="renderStaff()">
-            <option value="ALL">ALL Staff (सभी स्टाफ)</option>
-            <option value="प्रधानाचार्य (Principal)">प्रधानाचार्य (Principal)</option>
-            <option value="प्रवक्ता (Lecturer)">प्रवक्ता (Lecturer)</option>
-            <option value="सहायक अध्यापक (Assistant Teacher)">सहायक अध्यापक (Assistant Teacher)</option>
-            <option value="लिपिक (Clerk)">लिपिक (Clerk)</option>
-            <option value="चतुर्थ श्रेणी (Peon)">चतुर्थ श्रेणी (Peon)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid no-print" id="staffFormGrid">
-        <div class="field"><label>1. यूनिक स्टाफ ID (ऑटो) *</label><input type="text" id="stfId"></div>
-        <div class="field"><label>2. स्टाफ का नाम *</label><input type="text" id="stfName" placeholder="पूरा नाम"></div>
-        <div class="field"><label>3. पद (Designation) *</label>
-          <select id="stfPost">
-            <option>प्रधानाचार्य (Principal)</option>
-            <option>प्रवक्ता (Lecturer)</option>
-            <option>सहायक अध्यापक (Assistant Teacher)</option>
-            <option>लिपिक (Clerk)</option>
-            <option>चतुर्थ श्रेणी (Peon)</option>
-          </select>
-        </div>
-        <div class="field"><label>4. मोबाइल नंबर *</label><input type="tel" id="stfMob" placeholder="10 अंकों का नंबर"></div>
-        <div class="field"><label>5. यूज़र ID (लॉगिन हेतु) *</label><input type="text" id="stfUser" placeholder="जैसे: sunil01"></div>
-        <div class="field"><label>6. पासवर्ड (ऑटो क्रमवार) *</label><input type="text" id="stfPass"></div>
-        <div class="field"><label>7. स्टाफ फोटो</label><input type="file" id="stfPhoto" accept="image/*"></div>
-        <div class="field"><label>8. स्टाफ हस्ताक्षर</label><input type="file" id="stfSign" accept="image/*"></div>
-      </div>
-      <div class="grid no-print" id="staffCustomInputs"></div>
-
-      <div class="btn-bar no-print" id="staffCmdBar">
-        <button class="btn b-blue" onclick="saveStaff()">+ स्टाफ सेव / अपडेट करें (ऑटो क्लियर)</button>
-        <button class="btn b-purple" onclick="generateStaffIDCard()">🪪 Staff ID कार्ड बनाएं</button>
-        <button class="btn b-orange" onclick="editSelectedStaff()">Checkbox से एडिट</button>
-        <button class="btn b-red" onclick="deleteSelectedStaff()">DELETE</button>
-        <button class="btn b-green" onclick="printWithHeader('staffPanel')">A4 PDF Slip</button>
-        <button class="btn b-green" onclick="exportExcelWithSign('staffTable', 'Staff_Records', 'स्टाफ एवं शिक्षक विवरण')">A4 Excel (All Border)</button>
-        <button class="btn b-wa" onclick="sendWA('स्टाफ रिकॉर्ड जारी किया गया।')">WhatsApp रसीद</button>
-      </div>
-
-      <table id="staffTable">
-        <thead>
-          <tr id="staffTableHead">
-            <th>चुनें</th>
-            <th>1. ID</th>
-            <th>2. नाम</th>
-            <th>3. पद</th>
-            <th>4. मोबाइल</th>
-            <th>5. यूज़र ID</th>
-            <th>6. पासवर्ड</th>
-            <th>7. फोटो</th>
-            <th>8. हस्ताक्षर</th>
-          </tr>
-        </thead>
-        <tbody id="staffBody"></tbody>
-      </table>
-
-      <div class="print-only-footer">
-        <div class="seal-box">
-          <img class="pr-seal-img" src="https://placeholder.com" alt="Seal">
-          <strong>प्रधानाचार्य</strong><br>
-          <small>मुहर एवं हस्ताक्षर</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. दैनिक उपस्थिति व समरी चार्ट -->
-    <section id="attPanel" class="panel">
-      <div class="print-only-header">
-        <h2 class="pr-school-name">आदर्श विद्या मंदिर इंटर कॉलेज</h2>
-        <p class="pr-school-sess">सत्र: 2026-2027</p>
-        <h3 id="prAttTitle">दैनिक स्टाफ उपस्थिति पंजिका</h3>
-      </div>
-
-      <div class="panel-head">
-        <h2>7. स्मार्ट दैनिक उपस्थिति पंजिका (GPS / Selfie व समरी)</h2>
-        <div class="no-print" id="postFilterWrap">
-          <label><strong>पद-वार फ़िल्टर: </strong></label>
-          <select id="filterPost" onchange="refreshAttendanceView()">
-            <option value="ALL">ALL Staff (सभी स्टाफ)</option>
-            <option value="प्रधानाचार्य (Principal)">प्रधानाचार्य (Principal)</option>
-            <option value="प्रवक्ता (Lecturer)">प्रवक्ता (Lecturer)</option>
-            <option value="सहायक अध्यापक (Assistant Teacher)">सहायक अध्यापक (Assistant Teacher)</option>
-            <option value="लिपिक (Clerk)">लिपिक (Clerk)</option>
-            <option value="चतुर्थ श्रेणी (Peon)">चतुर्थ श्रेणी (Peon)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="box-highlight no-print" id="staffSelfBox">
-        <p id="ruleBanner" style="margin-bottom:10px; font-weight:bold; color:#1e3a8a;"></p>
-        <div class="btn-bar">
-          <button class="btn b-blue" onclick="startCameraAndGPS()">📷 कैमरा चालू करें व GPS लोकेशन लें</button>
-          <button class="btn b-green" onclick="captureSelfieAndMark()">✅ सेल्फी कैप्चर करें व अपनी उपस्थिति लगाएं</button>
-        </div>
-        <p id="gpsInfo" style="font-size:13px; color:#b45309; font-weight:bold; margin-top:6px;"></p>
-        <video id="camVideo" autoplay playsinline></video>
-        <canvas id="camCanvas" width="200" height="150"></canvas>
-      </div>
-
-      <div class="box-highlight no-print" id="adminBulkBox">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <strong>Admin उपस्थिति रजिस्टर (चयनित पद के स्टाफ की हाजिरी लगाएं):</strong>
-          <div>
-            <label><strong>दिनांक चुनें: </strong></label>
-            <input type="date" id="adminAttDate" style="padding:5px; border-radius:4px; border:1px solid #94a3b8;">
-          </div>
-        </div>
-        <table id="adminMarkTable">
-          <thead>
-            <tr>
-              <th>चुनें</th>
-              <th>स्टाफ ID</th>
-              <th>स्टाफ का नाम</th>
-              <th>पद</th>
-              <th>मोबाइल</th>
-              <th>त्वरित कार्रवाई</th>
-            </tr>
-          </thead>
-          <tbody id="adminMarkBody"></tbody>
-        </table>
-        <div class="btn-bar" id="attCustomCmdBar">
-          <button class="btn b-green" onclick="markBulkByAdmin('उपस्थित (P)')">✅ चयनित को 'उपस्थित (P)' लगाएं</button>
-          <button class="btn b-red" onclick="markBulkByAdmin('अनुपस्थित (A)')">❌ चयनित को 'अनुपस्थित (A)' लगाएं</button>
-        </div>
-      </div>
-
-      <h3 style="margin-top:20px;">दैनिक उपस्थिति विवरण (Log)</h3>
-      <div class="btn-bar no-print" id="adminLogBtns">
-        <button class="btn b-orange" onclick="toggleSelectedLogStatus()">🔄 चयनित की स्थिति बदलें (P / A)</button>
-        <button class="btn b-red" onclick="deleteSelectedAtt()">🗑️ चयनित DELETE करें</button>
-        <button class="btn b-green" onclick="printWithHeader('attPanel', 'दैनिक स्टाफ उपस्थिति विवरण')">A4 PDF Slip</button>
-        <button class="btn b-green" onclick="exportExcelWithSign('attTable', 'Daily_Attendance', 'दैनिक स्टाफ उपस्थिति विवरण')">A4 Excel (All Border)</button>
-        <button class="btn b-wa" onclick="sendWA('दैनिक उपस्थिति रिपोर्ट')">WhatsApp रसीद</button>
-      </div>
-
-      <table id="attTable">
-        <thead>
-          <tr id="attTableHead">
-            <th class="admin-only-col">चुनें</th>
-            <th>दिनांक व समय</th>
-            <th>स्टाफ ID व नाम</th>
-            <th>पद</th>
-            <th>लाइव सेल्फी / माध्यम</th>
-            <th>GPS लोकेशन</th>
-            <th>स्थिति</th>
-          </tr>
-        </thead>
-        <tbody id="attBody"></tbody>
-      </table>
-
-      <div class="summary-box" id="summaryPrintArea">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div>
-            <h3>📊 उपस्थिति समरी चार्ट (माहवार / दिनांक अनुसार)</h3>
-            <p id="summarySubText" style="font-size:12px; color:#475569; margin-top:3px;"></p>
-          </div>
-          <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <label><strong>माह:</strong></label>
-            <select id="sumMonth" onchange="renderSummaryChart()">
-              <option value="ALL">सभी माह</option>
-              <option value="01">जनवरी</option><option value="02">फरवरी</option><option value="03">मार्च</option>
-              <option value="04">अप्रैल</option><option value="05">मई</option><option value="06">जून</option>
-              <option value="07">जुलाई</option><option value="08">अगस्त</option><option value="09">सितंबर</option>
-              <option value="10">अक्टूबर</option><option value="11">नवंबर</option><option value="12">दिसंबर</option>
-            </select>
-            <label><strong>कब से:</strong></label>
-            <input type="date" id="sumFrom" onchange="renderSummaryChart()">
-            <label><strong>कब तक:</strong></label>
-            <input type="date" id="sumTo" onchange="renderSummaryChart()">
-            <label><strong>स्टाफ चुनें:</strong></label>
-            <select id="sumSingleStaff" onchange="renderSummaryChart()">
-              <option value="ALL">ALL Staff (सभी)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="btn-bar no-print">
-          <button class="btn b-green" onclick="printSummaryReport()">🖨️ समरी PDF प्रिंट (मुहर सहित)</button>
-          <button class="btn b-green" onclick="exportSummaryExcel()">📊 समरी Excel (मुहर सहित)</button>
-          <button class="btn b-wa" onclick="sendWA('स्टाफ उपस्थिति समरी रिपोर्ट')">WhatsApp समरी</button>
-        </div>
-
-        <table id="summaryTable">
-          <thead>
-            <tr>
-              <th>स्टाफ ID</th>
-              <th>स्टाफ का नाम</th>
-              <th>पद</th>
-              <th>अवधि / माह</th>
-              <th>कुल कार्यदिवस</th>
-              <th>कुल उपस्थित (P)</th>
-              <th>कुल अनुपस्थित (A)</th>
-              <th>प्रतिशत (%)</th>
-              <th class="admin-only-col no-print">Admin एडिट</th>
-            </tr>
-          </thead>
-          <tbody id="summaryBody"></tbody>
-        </table>
-
-        <div class="print-only-footer">
-          <div class="seal-box">
-            <img class="pr-seal-img" src="https://placeholder.com" alt="Seal">
-            <strong>प्रधानाचार्य</strong><br>
-            <small>मुहर एवं हस्ताक्षर</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. मास्टर सेटिंग्स (केवल Admin के लिए) -->
-    <section id="masterPanel" class="panel">
-      <div class="panel-head"><h2>10. मास्टर सेटिंग्स (संपूर्ण सिस्टम व डायनेमिक कंट्रोल)</h2></div>
-      <div class="grid">
-        <div class="field"><label>स्कूल का नाम</label><input type="text" id="mSchool"></div>
-        <div class="field"><label>सत्र (Session)</label><input type="text" id="mSession"></div>
-        <div class="field"><label>होमपेज मुख्य कलर</label><input type="color" id="mColor"></div>
-        <div class="field"><label>स्कूल लोगो अपलोड</label><input type="file" id="mLogo" accept="image/*"></div>
-        <div class="field"><label>Admin फोटो अपलोड (लॉगिन पर दिखेगी)</label><input type="file" id="mAdminPhoto" accept="image/*"></div>
-        <div class="field"><label>प्रधानाचार्य मुहर व हस्ताक्षर फोटो</label><input type="file" id="mPrincipalSeal" accept="image/*"></div>
-        <div class="field"><label>ऑटो स्टाफ ID प्रीफिक्स (जैसे: STF-)</label><input type="text" id="mIdPrefix" value="STF-"></div>
-        <div class="field"><label>ऑटो पासवर्ड शुरुआती नंबर (जैसे: 101)</label><input type="number" id="mPassStart" value="101"></div>
-        <div class="field"><label>डैशबोर्ड प्रगति आकार</label>
-          <select id="mShape"><option value="50%">छोटे गोले (Circle)</option><option value="12px">चौकोर (Square)</option></select>
-        </div>
-        <div class="field"><label>दूसरे फोन से उपस्थिति अनुमति</label>
-          <select id="mMultiDevice"><option value="NO">नहीं (1 मोबाइल = 1 स्टाफ)</option><option value="YES">हाँ (Admin अनुमति)</option></select>
-        </div>
-      </div>
-
-      <!-- Geo-Fencing सेटिंग्स बॉक्स (केवल Admin के लिए) -->
-      <div class="geo-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h3 style="color:#854d0e;">📍 स्कूल परिसर Geo-Fencing सेटिंग्स (केवल Admin हेतु - स्टाफ से गोपनीय)</h3>
-          <button type="button" class="btn b-orange" onclick="fetchCurrentSchoolGPS()">📡 स्कूल की वर्तमान GPS लोकेशन भरें</button>
-        </div>
-        <p style="font-size:12px; color:#713f12; margin-bottom:12px;">
-          नोट: जब स्टाफ यहाँ दर्ज <strong>निश्चित दूरी (मीटर)</strong> के अंदर होगा, तभी उसकी उपस्थिति लगेगी। (यदि खाली छोड़ेंगे तो दूरी प्रतिबंध लागू नहीं होगा)।
-        </p>
-        <div class="grid" style="margin-bottom:0;">
-          <div class="field">
-            <label>1. स्कूल Latitude (अक्षांश)</label>
-            <input type="number" step="any" id="mSchoolLat" placeholder="जैसे: 26.846708">
-          </div>
-          <div class="field">
-            <label>2. स्कूल Longitude (देशांतर)</label>
-            <input type="number" step="any" id="mSchoolLon" placeholder="जैसे: 80.946159">
-          </div>
-          <div class="field">
-            <label>3. निश्चित दूरी / दायरा (मीटर में)</label>
-            <input type="number" id="mSchoolRadius" placeholder="जैसे: 100">
-          </div>
-        </div>
-      </div>
-
-      <div class="btn-bar" style="margin-top:15px;">
-        <button class="btn b-blue" onclick="saveMasterSettings()">मास्टर सेटिंग्स सेव करें</button>
-        <button class="btn b-red" onclick="clearAllStorage()">🗑️ पूरा पुराना डेटा क्लियर करें</button>
-      </div>
-
-      <div class="box-highlight" style="margin-top:20px;">
-        <h3 style="margin-bottom:10px; color:#1e3a8a;">⚙️ डायनेमिक कॉलम और कमांड बटन जोड़ें (मास्टर कंट्रोल)</h3>
-        <div class="grid">
-          <div class="field">
-            <label>किस विभाग में जोड़ना है?</label>
-            <select id="dynTarget">
-              <option value="staff">5. स्टाफ एवं शिक्षक प्रबंधन</option>
-              <option value="att">7. दैनिक उपस्थिति पंजिका</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>नया कॉलम नाम (जैसे: आधार नंबर / वेतन)</label>
-            <input type="text" id="dynColName" placeholder="कॉलम का नाम लिखें">
-          </div>
-          <div class="field">
-            <label>नया कमांड बटन नाम (वैकल्पिक)</label>
-            <input type="text" id="dynBtnName" placeholder="जैसे: वेतन स्लिप / नोटिस">
-          </div>
-        </div>
-        <button class="btn b-purple" onclick="addDynamicElement()">+ नया कॉलम / बटन जोड़ें</button>
-      </div>
-    </section>
-
-  </main>
-</div>
-
-<!-- लॉगिन मोडल -->
-<div id="loginModal" class="modal">
-  <div class="modal-box">
-    <h3>सुरक्षित लॉगिन पैनल</h3><br>
-    <div class="field" style="text-align:left; margin-bottom:10px;">
-      <label>लॉगिन प्रकार</label>
-      <select id="logType">
-        <option value="admin">Admin (पासवर्ड: 1234)</option>
-        <option value="staff">Staff (यूज़र ID या मोबाइल से)</option>
+    <div class="form-group">
+      <label>पद (Post / Role)</label>
+      <select id="staffRole" required>
+        <option value="Teacher">Teacher (अध्यापक)</option>
+        <option value="Principal">Principal (प्रधानाचार्य)</option>
+        <option value="Clerk">Clerk (लिपिक)</option>
+        <option value="Peon / Staff">Support Staff (कर्मचारी)</option>
       </select>
     </div>
-    <div class="field" style="text-align:left; margin-bottom:10px;">
-      <label>यूज़र ID या मोबाइल नंबर</label>
-      <input type="text" id="logUser" placeholder="Admin के लिए खाली छोड़ें">
-    </div>
-    <div class="field" style="text-align:left; margin-bottom:15px;">
-      <label>पासवर्ड</label>
-      <input type="password" id="logPass" placeholder="पासवर्ड डालें">
-    </div>
-    <button class="btn b-blue" onclick="handleLogin()">लॉगिन करें</button>
-    <button class="btn b-red" onclick="closeLogin()">बंद करें</button>
-  </div>
-</div>
 
-<!-- Staff ID Card मोडल -->
-<div id="idCardModal" class="modal">
-  <div class="modal-box" style="width:360px;">
-    <div class="id-card-preview" id="idCardBox">
-      <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #1e3a8a; padding-bottom:8px; margin-bottom:10px;">
-        <img id="idcLogo" src="https://placeholder.com" style="width:48px; height:48px; border-radius:50%; object-fit:cover;">
-        <div style="text-align:left;">
-          <h4 id="idcSchool" style="color:#1e3a8a; font-size:15px;">स्कूल का नाम</h4>
-          <small id="idcSession" style="color:#475569;">सत्र: 2026-2027</small>
-        </div>
-      </div>
-      <div style="background:#1e3a8a; color:#fff; padding:3px; font-size:12px; font-weight:bold; margin-bottom:10px;">STAFF IDENTITY CARD</div>
-      <img id="idcPhoto" src="https://placeholder.com" style="width:85px; height:85px; border-radius:8px; border:2px solid #1e3a8a; object-fit:cover; margin-bottom:8px;">
-      <h3 id="idcName" style="color:#0f172a; margin-bottom:4px;">नाम</h3>
-      <p id="idcPost" style="color:#2563eb; font-weight:bold; font-size:13px; margin-bottom:8px;">पद</p>
-      <div style="text-align:left; font-size:12px; background:#f8fafc; padding:8px; border-radius:6px; border:1px solid #cbd5e1;">
-        <p><strong>Staff ID:</strong> <span id="idcId"></span></p>
-        <p><strong>Mobile:</strong> <span id="idcMob"></span></p>
-        <p><strong>User ID:</strong> <span id="idcUser"></span></p>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:15px; padding-top:8px;">
-        <div style="text-align:center;">
-          <img id="idcStaffSign" src="" style="width:70px; height:30px; object-fit:contain; display:block;">
-          <small style="font-size:10px;">Staff Sign</small>
-        </div>
-        <div style="text-align:center;">
-          <img id="idcPrSign" src="" style="width:80px; height:35px; object-fit:contain; display:block;">
-          <small style="font-size:10px;">Principal Seal & Sign</small>
-        </div>
-      </div>
+    <div class="form-group">
+      <label>मोबाइल नंबर (Mobile Number)</label>
+      <input type="tel" id="staffMobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required />
     </div>
-    <div class="btn-bar" style="justify-content:center; margin-top:15px;">
-      <button class="btn b-green" onclick="printIDCard()">🖨️ ID Card प्रिंट करें</button>
-      <button class="btn b-red" onclick="closeIDCard()">बंद करें</button>
+
+    <div class="form-group">
+      <label>उपस्थिति स्थिति (Status)</label>
+      <select id="attStatus" required>
+        <option value="Present">✅ Present (उपस्थित)</option>
+        <option value="Half Day">🌗 Half Day (आधा दिन)</option>
+        <option value="Leave">📝 Leave (अवकाश)</option>
+        <option value="Absent">❌ Absent (अनुपस्थित)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>किसके द्वारा दर्ज (Marked By)</label>
+      <input type="text" id="markedBy" placeholder="स्वयं का नाम या एडमिन" required />
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">उपस्थिति सेव करें (Save Attendance)</button>
+  </form>
+
+  <div id="statusMsg" class="status-msg"></div>
+
+  <div class="history-box">
+    <h3>आज की लाइव उपस्थिति (Google Sheet से)</h3>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>तारीख</th>
+            <th>नाम</th>
+            <th>पद</th>
+            <th>स्थिति</th>
+            <th>समय</th>
+          </tr>
+        </thead>
+        <tbody id="liveTableBody">
+          <tr><td colspan="5" style="text-align:center;">डेटा लोड हो रहा है...</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>
 
 <script>
-  var staffList = JSON.parse(localStorage.getItem('v4_staff')) || [];
-  var attList = JSON.parse(localStorage.getItem('v4_att')) || [];
-  var dynCols = JSON.parse(localStorage.getItem('v4_dynCols')) || { staff: [], att: [] };
-  var dynBtns = JSON.parse(localStorage.getItem('v4_dynBtns')) || { staff: [], att: [] };
-  var currentUser = { role: 'admin', id: 'ADMIN', name: 'Admin (1234)', mob: '-', post: 'Admin', photo: '' };
-  var liveCoords = null;
-  var videoStream = null;
-  var editIndex = -1;
-
-  function getTodayISO() {
-    var d = new Date();
-    var m = ('0' + (d.getMonth() + 1)).slice(-2);
-    var day = ('0' + d.getDate()).slice(-2);
-    return d.getFullYear() + '-' + m + '-' + day;
-  }
-
-  function getDistanceInMeters(lat1, lon1, lat2, lon2) {
-    var R = 6371e3;
-    var rad = Math.PI / 180;
-    var phi1 = lat1 * rad;
-    var phi2 = lat2 * rad;
-    var dPhi = (lat2 - lat1) * rad;
-    var dLambda = (lon2 - lon1) * rad;
-
-    var a = Math.sin(dPhi / 2) * Math.sin(dPhi / 2) +
-            Math.cos(phi1) * Math.cos(phi2) *
-            Math.sin(dLambda / 2) * Math.sin(dLambda / 2);
-    var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  }
-
-  function fetchCurrentSchoolGPS() {
-    if (!navigator.geolocation) {
-      alert('आपके ब्राउज़र में GPS सपोर्ट उपलब्ध नहीं है।');
-      return;
-    }
-    alert('लोकेशन खोजी जा रही है, कृपया 3-5 सेकंड प्रतीक्षा करें...');
-
-    function onSuccess(pos) {
-      document.getElementById('mSchoolLat').value = pos.coords.latitude.toFixed(6);
-      document.getElementById('mSchoolLon').value = pos.coords.longitude.toFixed(6);
-      if (!document.getElementById('mSchoolRadius').value) {
-        document.getElementById('mSchoolRadius').value = 100;
-      }
-      alert('✅ स्कूल की GPS लोकेशन भर दी गई है! अब नीचे "मास्टर सेटिंग्स सेव करें" बटन दबाएं।');
-    }
-
-    function onFinalError(err) {
-      var msg = '❌ लोकेशन नहीं मिल सकी!\n';
-      if (err.code === 1) {
-        msg += 'कारण: आपने ब्राउज़र को Location की अनुमति (Allow) नहीं दी है। ऊपर ताले (🔒) के निशान पर क्लिक करके Location को Allow करें।';
-      } else if (window.location.protocol === 'file:') {
-        msg += 'कारण: आप फाइल को सीधे फोन/कंप्यूटर स्टोरेज (file://) से चला रहे हैं। इसे HTTPS लिंक पर चलाएं या Google Maps से नंबर कॉपी करके डालें।';
-      } else {
-        msg += 'कारण: GPS सिग्नल कमज़ोर है। कृपया खुले आसमान या खिड़की के पास जाकर पुनः प्रयास करें।';
-      }
-      alert(msg);
-    }
-
-    navigator.geolocation.getCurrentPosition(onSuccess, function() {
-      navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
-        enableHighAccuracy: false,
-        timeout: 15000,
-        maximumAge: 60000
-      });
-    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
-  }
-
-  function autoGenerateStaffCredentials() {
-    var prefix = localStorage.getItem('v4_idPrefix') || 'STF-';
-    var passStart = parseInt(localStorage.getItem('v4_passStart') || '101');
-    var nextNum = staffList.length + 1;
-    var paddedNum = nextNum < 10 ? '0' + nextNum : '' + nextNum;
-    document.getElementById('stfId').value = prefix + paddedNum;
-    document.getElementById('stfPass').value = 'PASS-' + (passStart + staffList.length);
-  }
-
-  function bootApp() {
-    document.getElementById('adminAttDate').value = getTodayISO();
-
-    var sName = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
-    var sSess = localStorage.getItem('v4_session') || 'सत्र: 2026-2027';
-    var sCol = localStorage.getItem('v4_color') || '#1e3a8a';
-    var sShp = localStorage.getItem('v4_shape') || '50%';
-    var sMulti = localStorage.getItem('v4_multi') || 'NO';
-    var sPrefix = localStorage.getItem('v4_idPrefix') || 'STF-';
-    var sPassStart = localStorage.getItem('v4_passStart') || '101';
-    var sLogo = localStorage.getItem('v4_logo');
-    var sAdminPic = localStorage.getItem('v4_adminPhoto');
-    var sSealPic = localStorage.getItem('v4_seal');
-
-    document.getElementById('mSchoolLat').value = localStorage.getItem('v4_schoolLat') || '';
-    document.getElementById('mSchoolLon').value = localStorage.getItem('v4_schoolLon') || '';
-    document.getElementById('mSchoolRadius').value = localStorage.getItem('v4_schoolRadius') || '';
-
-    document.getElementById('hdrSchool').innerText = sName;
-    document.getElementById('mSchool').value = sName;
-    document.getElementById('hdrSession').innerText = sSess;
-    document.getElementById('mSession').value = sSess;
-    document.documentElement.style.setProperty('--primary', sCol);
-    document.getElementById('mColor').value = sCol;
-    document.documentElement.style.setProperty('--shape', sShp);
-    document.getElementById('mShape').value = sShp;
-    document.getElementById('mMultiDevice').value = sMulti;
-    document.getElementById('mIdPrefix').value = sPrefix;
-    document.getElementById('mPassStart').value = sPassStart;
-
-    if (sLogo) document.getElementById('hdrLogo').src = sLogo;
-    if (sAdminPic && currentUser.role === 'admin') {
-      document.getElementById('hdrUserImg').src = sAdminPic;
-    }
-
-    var prNames = document.querySelectorAll('.pr-school-name');
-    var prSess = document.querySelectorAll('.pr-school-sess');
-    var prSeals = document.querySelectorAll('.pr-seal-img');
-    for (var i = 0; i < prNames.length; i++) prNames[i].innerText = sName;
-    for (var j = 0; j < prSess.length; j++) prSess[j].innerText = sSess;
-    if (sSealPic) {
-      for (var k = 0; k < prSeals.length; k++) prSeals[k].src = sSealPic;
-    }
-
-    var banner = document.getElementById('ruleBanner');
-    banner.innerText = (sMulti === 'YES')
-      ? 'Admin अनुमति सक्रिय: आप किसी भी फोन से लॉगिन कर स्कूल परिसर से अपनी उपस्थिति लगा सकते हैं।'
-      : 'सुरक्षा नियम सक्रिय: 1 मोबाइल = 1 स्टाफ व स्कूल परिसर GPS सीमा नियम लागू है।';
-
-    renderDynamicUI();
-    autoGenerateStaffCredentials();
-    applyRoleUI();
-    renderStaff();
-    populateSingleStaffDropdown();
-    refreshAttendanceView();
-  }
-
-  function applyRoleUI() {
-    var isAdmin = (currentUser.role === 'admin');
-    document.getElementById('adminBulkBox').style.display = isAdmin ? 'block' : 'none';
-    document.getElementById('postFilterWrap').style.display = isAdmin ? 'block' : 'none';
-    document.getElementById('adminLogBtns').style.display = isAdmin ? 'flex' : 'none';
-    document.getElementById('staffSelfBox').style.display = isAdmin ? 'none' : 'block';
-
-    var adminCols = document.querySelectorAll('.admin-only-col');
-    for (var i = 0; i < adminCols.length; i++) {
-      adminCols[i].style.display = isAdmin ? 'table-cell' : 'none';
-    }
-  }
-
-  function clearAllStorage() {
-    if (confirm('क्या आप वाकई सारा पुराना डेटा साफ़ करके नया सिरे से शुरू करना चाहते हैं?')) {
-      localStorage.clear();
-      location.reload();
-    }
-  }
-
-  function readImg(input, cb) {
-    if (input.files && input.files[0]) {
-      var r = new FileReader();
-      r.onload = function(e) { cb(e.target.result); };
-      r.readAsDataURL(input.files[0]);
-    } else { cb(''); }
-  }
-
-  function saveMasterSettings() {
-    sendToGoogleSheet({ col1: "नाम", col2: "कक्षा", col3: "फ़ीस", col4: "तारीख" });
-    localStorage.setItem('v4_school', document.getElementById('mSchool').value);
-    localStorage.setItem('v4_session', document.getElementById('mSession').value);
-    localStorage.setItem('v4_color', document.getElementById('mColor').value);
-    localStorage.setItem('v4_shape', document.getElementById('mShape').value);
-    localStorage.setItem('v4_multi', document.getElementById('mMultiDevice').value);
-    localStorage.setItem('v4_idPrefix', document.getElementById('mIdPrefix').value);
-    localStorage.setItem('v4_passStart', document.getElementById('mPassStart').value);
-
-    localStorage.setItem('v4_schoolLat', document.getElementById('mSchoolLat').value.trim());
-    localStorage.setItem('v4_schoolLon', document.getElementById('mSchoolLon').value.trim());
-    localStorage.setItem('v4_schoolRadius', document.getElementById('mSchoolRadius').value.trim());
-
-    readImg(document.getElementById('mLogo'), function(logoData) {
-      if (logoData) localStorage.setItem('v4_logo', logoData);
-      readImg(document.getElementById('mAdminPhoto'), function(admData) {
-        if (admData) localStorage.setItem('v4_adminPhoto', admData);
-        readImg(document.getElementById('mPrincipalSeal'), function(sealData) {
-          if (sealData) localStorage.setItem('v4_seal', sealData);
-          bootApp();
-          alert('मास्टर सेटिंग्स, Geo-Fencing लोकेशन व मुहर-हस्ताक्षर सेव हो गए!');
-        });
-      });
-    });
-  }
-
-  function addDynamicElement() {
-    var target = document.getElementById('dynTarget').value;
-    var colName = document.getElementById('dynColName').value.trim();
-    var btnName = document.getElementById('dynBtnName').value.trim();
-
-    if (!colName && !btnName) {
-      alert('कृपया नया कॉलम नाम या बटन नाम लिखें!');
-      return;
-    }
-    if (colName) {
-      dynCols[target].push(colName);
-      localStorage.setItem('v4_dynCols', JSON.stringify(dynCols));
-    }
-    if (btnName) {
-      dynBtns[target].push(btnName);
-      localStorage.setItem('v4_dynBtns', JSON.stringify(dynBtns));
-    }
-    document.getElementById('dynColName').value = '';
-    document.getElementById('dynBtnName').value = '';
-    renderDynamicUI();
-    renderStaff();
-    refreshAttendanceView();
-    alert('नया कॉलम / कमांड बटन सफलतापूर्वक जुड़ गया!');
-  }
-
-  function renderDynamicUI() {
-    var stfCustomDiv = document.getElementById('staffCustomInputs');
-    stfCustomDiv.innerHTML = '';
-    var stfHead = document.getElementById('staffTableHead');
-    while (stfHead.children.length > 9) stfHead.removeChild(stfHead.lastChild);
-
-    for (var i = 0; i < dynCols.staff.length; i++) {
-      var cName = dynCols.staff[i];
-      var fDiv = document.createElement('div');
-      fDiv.className = 'field';
-      var lbl = document.createElement('label');
-      lbl.innerText = cName;
-      var inp = document.createElement('input');
-      inp.type = 'text';
-      inp.className = 'dyn-stf-inp';
-      inp.setAttribute('data-col', cName);
-      fDiv.appendChild(lbl);
-      fDiv.appendChild(inp);
-      stfCustomDiv.appendChild(fDiv);
-
-      var th = document.createElement('th');
-      th.innerText = cName;
-      stfHead.appendChild(th);
-    }
-
-    var stfCmdBar = document.getElementById('staffCmdBar');
-    var oldStfBtns = stfCmdBar.querySelectorAll('.dyn-btn');
-    for (var b = 0; b < oldStfBtns.length; b++) oldStfBtns[b].remove();
-    for (var j = 0; j < dynBtns.staff.length; j++) {
-      var btn = document.createElement('button');
-      btn.className = 'btn b-purple dyn-btn';
-      btn.innerText = dynBtns.staff[j];
-      btn.onclick = function() { alert('कस्टम कमांड "' + this.innerText + '" सक्रिय किया गया!'); };
-      stfCmdBar.appendChild(btn);
-    }
-
-    var attHead = document.getElementById('attTableHead');
-    while (attHead.children.length > 7) attHead.removeChild(attHead.lastChild);
-    for (var k = 0; k < dynCols.att.length; k++) {
-      var ath = document.createElement('th');
-      ath.innerText = dynCols.att[k];
-      attHead.appendChild(ath);
-    }
-
-    var attCmdBar = document.getElementById('attCustomCmdBar');
-    var oldAttBtns = attCmdBar.querySelectorAll('.dyn-btn');
-    for (var m = 0; m < oldAttBtns.length; m++) oldAttBtns[m].remove();
-    for (var n = 0; n < dynBtns.att.length; n++) {
-      var abtn = document.createElement('button');
-      abtn.className = 'btn b-purple dyn-btn';
-      abtn.innerText = dynBtns.att[n];
-      abtn.onclick = function() { alert('कस्टम कमांड "' + this.innerText + '" सक्रिय किया गया!'); };
-      attCmdBar.appendChild(abtn);
-    }
-  }
-
-  function saveStaff() {
-    var id = document.getElementById('stfId').value.trim();
-    var name = document.getElementById('stfName').value.trim();
-    var post = document.getElementById('stfPost').value;
-    var mob = document.getElementById('stfMob').value.trim();
-    var user = document.getElementById('stfUser').value.trim();
-    var pass = document.getElementById('stfPass').value.trim();
-
-    if (!id || !name || !mob || !user || !pass) {
-      alert('कृपया सभी अनिवार्य फ़ील्ड भरें!');
-      return;
-    }
-
-    var customData = {};
-    var cInps = document.querySelectorAll('.dyn-stf-inp');
-    for (var i = 0; i < cInps.length; i++) {
-      customData[cInps[i].getAttribute('data-col')] = cInps[i].value.trim();
-    }
-
-    readImg(document.getElementById('stfPhoto'), function(pData) {
-      readImg(document.getElementById('stfSign'), function(sData) {
-        var item = {
-          id: id, name: name, post: post, mob: mob, user: user, pass: pass,
-          photo: pData || (editIndex > -1 ? staffList[editIndex].photo : ''),
-          sign: sData || (editIndex > -1 ? staffList[editIndex].sign : ''),
-          custom: customData
-        };
-        if (editIndex > -1) { staffList[editIndex] = item; editIndex = -1; }
-        else { staffList.push(item); }
-
-        localStorage.setItem('v4_staff', JSON.stringify(staffList));
-
-        document.getElementById('stfName').value = '';
-        document.getElementById('stfMob').value = '';
-        document.getElementById('stfUser').value = '';
-        document.getElementById('stfPhoto').value = '';
-        document.getElementById('stfSign').value = '';
-        for (var j = 0; j < cInps.length; j++) cInps[j].value = '';
-        autoGenerateStaffCredentials();
-
-        renderStaff();
-        populateSingleStaffDropdown();
-        refreshAttendanceView();
-        alert('स्टाफ सेव हो गया और फॉर्म अपने आप साफ़ होकर अगली ID तैयार हो गई है!');
-      });
-    });
-  }
-
-  function renderStaff() {
-    var tbody = document.getElementById('staffBody');
-    tbody.innerHTML = '';
-    var flt = document.getElementById('staffMgmtFilter').value;
-
-    for (var i = 0; i < staffList.length; i++) {
-      var s = staffList[i];
-      if (flt !== 'ALL' && s.post !== flt) continue;
-
-      var tr = document.createElement('tr');
-      var td0 = document.createElement('td');
-      var chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.className = 'stf-chk';
-      chk.setAttribute('data-idx', i);
-      td0.appendChild(chk);
-      tr.appendChild(td0);
-
-      var vals = [s.id, s.name, s.post, s.mob, s.user, s.pass];
-      for (var j = 0; j < vals.length; j++) {
-        var td = document.createElement('td');
-        td.innerText = vals[j];
-        tr.appendChild(td);
-      }
-
-      var tdP = document.createElement('td');
-      if (s.photo) {
-        var im = document.createElement('img');
-        im.src = s.photo;
-        im.className = 'thumb';
-        tdP.appendChild(im);
-      } else {
-        tdP.innerText = '-';
-      }
-      tr.appendChild(tdP);
-
-      var tdS = document.createElement('td');
-      if (s.sign) {
-        var sim = document.createElement('img');
-        sim.src = s.sign;
-        sim.className = 'thumb';
-        tdS.appendChild(sim);
-      } else {
-        tdS.innerText = '-';
-      }
-      tr.appendChild(tdS);
-
-      for (var k = 0; k < dynCols.staff.length; k++) {
-        var cKey = dynCols.staff[k];
-        var tdC = document.createElement('td');
-        tdC.innerText = (s.custom && s.custom[cKey]) ? s.custom[cKey] : '-';
-        tr.appendChild(tdC);
-      }
-
-      tbody.appendChild(tr);
-    }
-    updateDashboardStats();
-  }
-
-  function generateStaffIDCard() {
-    var chks = document.querySelectorAll('.stf-chk:checked');
-    if (chks.length !== 1) {
-      alert('ID कार्ड बनाने के लिए Checkbox से केवल 1 स्टाफ चुनें!');
-      return;
-    }
-    var idx = parseInt(chks[0].getAttribute('data-idx'));
-    var s = staffList[idx];
-
-    document.getElementById('idcSchool').innerText = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
-    document.getElementById('idcSession').innerText = localStorage.getItem('v4_session') || 'सत्र: 2026-2027';
-    if (localStorage.getItem('v4_logo')) document.getElementById('idcLogo').src = localStorage.getItem('v4_logo');
-    if (s.photo) document.getElementById('idcPhoto').src = s.photo;
-    document.getElementById('idcName').innerText = s.name;
-    document.getElementById('idcPost').innerText = s.post;
-    document.getElementById('idcId').innerText = s.id;
-    document.getElementById('idcMob').innerText = s.mob;
-    document.getElementById('idcUser').innerText = s.user;
-    if (s.sign) document.getElementById('idcStaffSign').src = s.sign;
-    if (localStorage.getItem('v4_seal')) document.getElementById('idcPrSign').src = localStorage.getItem('v4_seal');
-
-    document.getElementById('idCardModal').style.display = 'flex';
-  }
-
-  function closeIDCard() { document.getElementById('idCardModal').style.display = 'none'; }
-
-  function printIDCard() {
-    var cardHtml = document.getElementById('idCardBox').outerHTML;
-    var win = window.open('', '', 'width=450,height=600');
-    win.document.write('<html><head><title>Staff ID Card</title></head><body style="display:flex;justify-content:center;padding:20px;font-family:sans-serif;">' + cardHtml + '</body></html>');
-    win.document.close();
-    win.print();
-  }
-
-  function editSelectedStaff() {
-    var chks = document.querySelectorAll('.stf-chk:checked');
-    if (chks.length !== 1) { alert('एडिट करने के लिए केवल 1 स्टाफ चुनें!'); return; }
-    editIndex = parseInt(chks[0].getAttribute('data-idx'));
-    var s = staffList[editIndex];
-    document.getElementById('stfId').value = s.id;
-    document.getElementById('stfName').value = s.name;
-    document.getElementById('stfPost').value = s.post;
-    document.getElementById('stfMob').value = s.mob;
-    document.getElementById('stfUser').value = s.user;
-    document.getElementById('stfPass').value = s.pass;
-    alert('डेटा ऊपर फॉर्म में आ गया है, बदलाव करके सेव दबाएं।');
-  }
-
-  function deleteSelectedStaff() {
-    var chks = document.querySelectorAll('.stf-chk:checked');
-    if (chks.length === 0) return;
-    var del = [];
-    for (var i = 0; i < chks.length; i++) del.push(parseInt(chks[i].getAttribute('data-idx')));
-    staffList = staffList.filter(function(_, idx) { return del.indexOf(idx) === -1; });
-    localStorage.setItem('v4_staff', JSON.stringify(staffList));
-    autoGenerateStaffCredentials();
-    renderStaff();
-    populateSingleStaffDropdown();
-    refreshAttendanceView();
-  }
-
-  function populateSingleStaffDropdown() {
-    var sel = document.getElementById('sumSingleStaff');
-    sel.innerHTML = '';
-    var optAll = document.createElement('option');
-    optAll.value = 'ALL';
-    optAll.innerText = 'ALL Staff (सभी)';
-    sel.appendChild(optAll);
-
-    for (var i = 0; i < staffList.length; i++) {
-      var opt = document.createElement('option');
-      opt.value = staffList[i].id;
-      opt.innerText = staffList[i].id + ' - ' + staffList[i].name;
-      sel.appendChild(opt);
-    }
-  }
-
-  function refreshAttendanceView() {
-    renderAdminMarkingList();
-    renderAttendanceLog();
-    renderSummaryChart();
-    updateDashboardStats();
-  }
-
-  function renderAdminMarkingList() {
-    var tbody = document.getElementById('adminMarkBody');
-    tbody.innerHTML = '';
-    var flt = document.getElementById('filterPost').value;
-
-    for (var i = 0; i < staffList.length; i++) {
-      var s = staffList[i];
-      if (flt !== 'ALL' && s.post !== flt) continue;
-
-      var tr = document.createElement('tr');
-      var td0 = document.createElement('td');
-      var chk = document.createElement('input');
-      chk.type = 'checkbox';
-      chk.className = 'adm-mark-chk';
-      chk.value = s.id;
-      chk.checked = true;
-      td0.appendChild(chk);
-      tr.appendChild(td0);
-
-      var vals = [s.id, s.name, s.post, s.mob];
-      for (var j = 0; j < vals.length; j++) {
-        var td = document.createElement('td');
-        td.innerText = vals[j];
-        tr.appendChild(td);
-      }
-
-      var tdAct = document.createElement('td');
-      var btnP = document.createElement('button');
-      btnP.className = 'btn b-green';
-      btnP.innerText = 'Present (P)';
-      btnP.setAttribute('data-sid', s.id);
-      btnP.onclick = function() { markSingleByAdmin(this.getAttribute('data-sid'), 'उपस्थित (P)'); };
-
-      var btnA = document.createElement('button');
-      btnA.className = 'btn b-red';
-      btnA.innerText = 'Absent (A)';
-      btnA.style.marginLeft = '5px';
-      btnA.setAttribute('data-sid', s.id);
-      btnA.onclick = function() { markSingleByAdmin(this.getAttribute('data-sid'), 'अनुपस्थित (A)'); };
-
-      tdAct.appendChild(btnP);
-      tdAct.appendChild(btnA);
-      tr.appendChild(tdAct);
-
-      tbody.appendChild(tr);
-    }
-  }
-
-  function markSingleByAdmin(staffId, statusText) {
-    var selDate = document.getElementById('adminAttDate').value || getTodayISO();
-    var stf = null;
-    for (var i = 0; i < staffList.length; i++) {
-      if (staffList[i].id === staffId) { stf = staffList[i]; break; }
-    }
-    if (!stf) return;
-
-    var foundIdx = -1;
-    for (var j = 0; j < attList.length; j++) {
-      if (attList[j].staffId === staffId && attList[j].isoDate === selDate) { foundIdx = j; break; }
-    }
-
-    var record = {
-      isoDate: selDate,
-      time: selDate + ' (' + new Date().toLocaleTimeString('hi-IN') + ')',
-      staffId: stf.id,
-      name: stf.name,
-      post: stf.post,
-      selfie: 'Admin द्वारा दर्ज',
-      map: '',
-      status: statusText
+  // आपका Google Web App URL (पहले से जुड़ा हुआ)
+  const WEB_APP_URL = "https://google.com";
+
+  // आज की तारीख अपने आप भरें
+  document.getElementById("attDate").valueAsDate = new Date();
+
+  const form = document.getElementById("attendanceForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusMsg = document.getElementById("statusMsg");
+
+  // फॉर्म सबमिट होने पर Google Sheet में डेटा भेजें
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "डेटा सेव हो रहा है... कृपया प्रतीक्षा करें";
+    statusMsg.style.display = "none";
+
+    // वर्तमान समय और फ़ोन की जानकारी निकालें
+    const now = new Date();
+    const currentTime = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const deviceInfo = /Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile Phone" : "Computer/Laptop";
+    const markedByFull = document.getElementById("markedBy").value + " (" + deviceInfo + ")";
+
+    // 8 कॉलम के अनुसार डेटा तैयार करें
+    const payload = {
+      col1: document.getElementById("attDate").value,      // Date
+      col2: document.getElementById("staffId").value,      // Staff ID
+      col3: document.getElementById("staffName").value,    // Staff Name
+      col4: document.getElementById("staffRole").value,    // Post / Role
+      col5: document.getElementById("staffMobile").value,  // Mobile
+      col6: document.getElementById("attStatus").value,    // Status
+      col7: currentTime,                                   // Time
+      col8: markedByFull                                   // Marked By / Device
     };
 
-    if (foundIdx > -1) attList[foundIdx] = record;
-    else attList.push(record);
+    fetch(WEB_APP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(() => {
+      statusMsg.className = "status-msg success";
+      statusMsg.innerText = "✅ उपस्थिति सफलतापूर्वक Google Sheet में सेव हो गई!";
+      statusMsg.style.display = "block";
+      form.reset();
+      document.getElementById("attDate").valueAsDate = new Date();
+      setTimeout(loadLiveAttendance, 1500); // 1.5 सेकंड बाद नीचे टेबल अपडेट करें
+    })
+    .catch((err) => {
+      statusMsg.className = "status-msg error";
+      statusMsg.innerText = "❌ त्रुटि: इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।";
+      statusMsg.style.display = "block";
+    })
+    .finally(() => {
+      submitBtn.disabled = false;
+      submitBtn.innerText = "उपस्थिति सेव करें (Save Attendance)";
+    });
+  });
 
-    localStorage.setItem('v4_att', JSON.stringify(attList));
-    refreshAttendanceView();
-  }
-
-  function markBulkByAdmin(statusText) {
-    var chks = document.querySelectorAll('.adm-mark-chk:checked');
-    if (chks.length === 0) { alert('कृपया कम से कम एक स्टाफ चुनें!'); return; }
-    for (var i = 0; i < chks.length; i++) {
-      markSingleByAdmin(chks[i].value, statusText);
-    }
-    alert('चयनित सभी स्टाफ की उपस्थिति (' + statusText + ') दर्ज हो गई!');
-  }
-
-  function startCameraAndGPS() {
-    var info = document.getElementById('gpsInfo');
-    info.style.color = '#b45309';
-    info.innerText = 'GPS लोकेशन व कैमरा शुरू हो रहा है... कृपया प्रतीक्षा करें।';
-    liveCoords = null;
-
-    function handleGPSSuccess(p) {
-      liveCoords = { lat: p.coords.latitude, lon: p.coords.longitude };
-      
-      var sLat = parseFloat(localStorage.getItem('v4_schoolLat'));
-      var sLon = parseFloat(localStorage.getItem('v4_schoolLon'));
-      var sRad = parseFloat(localStorage.getItem('v4_schoolRadius'));
-
-      if (!isNaN(sLat) && !isNaN(sLon) && !isNaN(sRad) && sRad > 0) {
-        var dist = Math.round(getDistanceInMeters(liveCoords.lat, liveCoords.lon, sLat, sLon));
-        if (dist > sRad) {
-          info.style.color = '#dc2626';
-          info.innerText = '❌ आप स्कूल परिसर के बाहर हैं! आप उपस्थिति दर्ज नहीं कर सकते।';
+  // Google Sheet से लाइव उपस्थिति लोड करके दिखाएं
+  function loadLiveAttendance() {
+    fetch(WEB_APP_URL)
+      .then(res => res.json())
+      .then(rows => {
+        const tbody = document.getElementById("liveTableBody");
+        tbody.innerHTML = "";
+        if (!rows || rows.length <= 1) {
+          tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;'>अभी तक कोई उपस्थिति दर्ज नहीं हुई है।</td></tr>";
           return;
         }
-      }
-      info.style.color = '#16a34a';
-      info.innerText = '✅ GPS लोकेशन सत्यापित (स्कूल परिसर के अंदर)! अब सेल्फी कैप्चर करें।';
-    }
-
-    function handleGPSError(err) {
-      info.style.color = '#dc2626';
-      if (err.code === 1) {
-        info.innerText = '❌ ब्राउज़र में Location Permission ब्लॉक है! कृपया सेटिंग से Allow करें।';
-      } else if (window.location.protocol === 'file:') {
-        info.innerText = '❌ सीधा फाइल (file://) खोलने पर GPS काम नहीं करता। कृपया HTTPS लिंक का उपयोग करें।';
-      } else {
-        info.innerText = '❌ GPS लोकेशन नहीं मिल सकी! मोबाइल की Location ऑन करें और खुले स्थान पर प्रयास करें।';
-      }
-    }
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(handleGPSSuccess, function() {
-        navigator.geolocation.getCurrentPosition(handleGPSSuccess, handleGPSError, {
-          enableHighAccuracy: false,
-          timeout: 15000,
-          maximumAge: 60000
+        // आखिरी 10 एंट्री सबसे ऊपर दिखाएं
+        const recentRows = rows.slice(1).reverse().slice(0, 10);
+        recentRows.forEach(r => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${r[0] || ""}</td>
+            <td>${r[2] || ""}</td>
+            <td>${r[3] || ""}</td>
+            <td><b>${r[5] || ""}</b></td>
+            <td>${r[6] || ""}</td>
+          `;
+          tbody.appendChild(tr);
         });
-      }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 });
-    } else {
-      info.innerText = 'आपके डिवाइस में GPS उपलब्ध नहीं है।';
-    }
-
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).then(function(st) {
-        videoStream = st;
-        var v = document.getElementById('camVideo');
-        v.style.display = 'block';
-        v.srcObject = st;
-      }).catch(function() {
-        alert('कैमरा चालू नहीं हो सका। कृपया कैमरा अनुमति (Permission) दें।');
+      })
+      .catch(() => {
+        document.getElementById("liveTableBody").innerHTML = "<tr><td colspan='5' style='text-align:center;'>डेटा लोड नहीं हो सका।</td></tr>";
       });
-    }
-}
-
-  function captureSelfieAndMark() {
-    if (!liveCoords) {
-      alert('पहले कैमरा व GPS लोकेशन चालू करें और लोकेशन सत्यापित होने दें!');
-      return;
-    }
-
-    var sLat = parseFloat(localStorage.getItem('v4_schoolLat'));
-    var sLon = parseFloat(localStorage.getItem('v4_schoolLon'));
-    var sRad = parseFloat(localStorage.getItem('v4_schoolRadius'));
-
-    if (!isNaN(sLat) && !isNaN(sLon) && !isNaN(sRad) && sRad > 0) {
-      var distance = getDistanceInMeters(liveCoords.lat, liveCoords.lon, sLat, sLon);
-      if (distance > sRad) {
-        alert('❌ उपस्थिति अस्वीकृत!\nआप स्कूल परिसर की निर्धारित सीमा से बाहर हैं। कृपया स्कूल प्रांगण में आकर ही अपनी उपस्थिति लगाएं।');
-        return;
-      }
-    }
-
-    var todayISO = getTodayISO();
-    var allowMulti = localStorage.getItem('v4_multi') || 'NO';
-    var lockKey = 'v4_lock_' + todayISO;
-
-    if (allowMulti === 'NO') {
-      var lockedId = localStorage.getItem(lockKey);
-      if (lockedId && lockedId !== currentUser.id) {
-        alert('सुरक्षा नियम: इस मोबाइल से आज किसी अन्य स्टाफ की उपस्थिति लग चुकी है!');
-        return;
-      }
-    }
-
-    var pic = '';
-    var v = document.getElementById('camVideo');
-    if (videoStream) {
-      var c = document.getElementById('camCanvas');
-      c.getContext('2d').drawImage(v, 0, 0, 200, 150);
-      pic = c.toDataURL('image/jpeg', 0.7);
-      videoStream.getTracks().forEach(function(t) { t.stop(); });
-      v.style.display = 'none';
-    }
-
-    var foundIdx = -1;
-    for (var i = 0; i < attList.length; i++) {
-      if (attList[i].staffId === currentUser.id && attList[i].isoDate === todayISO) { foundIdx = i; break; }
-    }
-
-    var rec = {
-      isoDate: todayISO,
-      time: todayISO + ' ' + new Date().toLocaleTimeString('hi-IN'),
-      staffId: currentUser.id,
-      name: currentUser.name,
-      post: currentUser.post,
-      selfie: pic || 'Selfie Verified',
-      map: 'https://google.com' + liveCoords.lat + ',' + liveCoords.lon,
-      status: 'उपस्थित (P)'
-    };
-
-    if (foundIdx > -1) attList[foundIdx] = rec;
-    else attList.push(rec);
-
-    if (allowMulti === 'NO') localStorage.setItem(lockKey, currentUser.id);
-    localStorage.setItem('v4_att', JSON.stringify(attList));
-    refreshAttendanceView();
-    alert('✅ आपकी लाइव सेल्फी व GPS उपस्थिति सफलतापूर्वक दर्ज हो गई है!');
   }
 
-  function renderAttendanceLog() {
-    var tbody = document.getElementById('attBody');
-    tbody.innerHTML = '';
-    var isAdmin = (currentUser.role === 'admin');
-    var flt = document.getElementById('filterPost').value;
-
-    for (var i = 0; i < attList.length; i++) {
-      var a = attList[i];
-      if (!isAdmin && a.staffId !== currentUser.id) continue;
-      if (isAdmin && flt !== 'ALL' && a.post !== flt) continue;
-
-      var tr = document.createElement('tr');
-      if (isAdmin) {
-        var td0 = document.createElement('td');
-        var chk = document.createElement('input');
-        chk.type = 'checkbox'; chk.className = 'att-chk'; chk.setAttribute('data-idx', i);
-        td0.appendChild(chk);
-        tr.appendChild(td0);
-      }
-
-      var td1 = document.createElement('td'); td1.innerText = a.time; tr.appendChild(td1);
-      var td2 = document.createElement('td'); td2.innerText = a.staffId + ' - ' + a.name; tr.appendChild(td2);
-      var td3 = document.createElement('td'); td3.innerText = a.post; tr.appendChild(td3);
-
-      var td4 = document.createElement('td');
-      if (a.selfie && a.selfie.indexOf('data:image') === 0) {
-        var im = document.createElement('img'); im.src = a.selfie; im.className = 'thumb';
-        td4.appendChild(im);
-      } else { td4.innerText = a.selfie || '-'; }
-      tr.appendChild(td4);
-
-      var td5 = document.createElement('td');
-      if (a.map) {
-        var lnk = document.createElement('a'); lnk.href = a.map; lnk.target = '_blank'; lnk.innerText = '📍 मैप देखें';
-        td5.appendChild(lnk);
-      } else { td5.innerText = 'Admin Panel'; }
-      tr.appendChild(td5);
-
-      var td6 = document.createElement('td');
-      td6.innerText = a.status;
-      td6.style.fontWeight = 'bold';
-      td6.style.color = (a.status.indexOf('उपस्थित') === 0) ? '#16a34a' : '#dc2626';
-      tr.appendChild(td6);
-
-      for (var k = 0; k < dynCols.att.length; k++) {
-        var tdC = document.createElement('td');
-        tdC.innerText = '-';
-        tr.appendChild(tdC);
-      }
-      tbody.appendChild(tr);
-    }
-  }
-
-  function toggleSelectedLogStatus() {
-    if (currentUser.role !== 'admin') return;
-    var chks = document.querySelectorAll('.att-chk:checked');
-    if (chks.length === 0) { alert('एडिट करने के लिए Checkbox चुनें!'); return; }
-    for (var i = 0; i < chks.length; i++) {
-      var idx = parseInt(chks[i].getAttribute('data-idx'));
-      attList[idx].status = (attList[idx].status === 'उपस्थित (P)') ? 'अनुपस्थित (A)' : 'उपस्थित (P)';
-    }
-    localStorage.setItem('v4_att', JSON.stringify(attList));
-    refreshAttendanceView();
-  }
-
-  function deleteSelectedAtt() {
-    if (currentUser.role !== 'admin') return;
-    var chks = document.querySelectorAll('.att-chk:checked');
-    var del = [];
-    for (var i = 0; i < chks.length; i++) del.push(parseInt(chks[i].getAttribute('data-idx')));
-    attList = attList.filter(function(_, idx) { return del.indexOf(idx) === -1; });
-    localStorage.setItem('v4_att', JSON.stringify(attList));
-    refreshAttendanceView();
-  }
-
-  function renderSummaryChart() {
-    var tbody = document.getElementById('summaryBody');
-    tbody.innerHTML = '';
-    var isAdmin = (currentUser.role === 'admin');
-    var postFlt = document.getElementById('filterPost').value;
-    var singleId = document.getElementById('sumSingleStaff').value;
-    var selMonth = document.getElementById('sumMonth').value;
-    var fromD = document.getElementById('sumFrom').value;
-    var toD = document.getElementById('sumTo').value;
-
-    var periodLabel = 'संपूर्ण सत्र';
-    if (fromD && toD) periodLabel = fromD + ' से ' + toD + ' तक';
-    else if (selMonth !== 'ALL') periodLabel = 'माह: ' + document.getElementById('sumMonth').options[document.getElementById('sumMonth').selectedIndex].text;
-
-    var reportHeading = (singleId === 'ALL' && isAdmin)
-      ? 'सभी स्टाफ उपस्थिति समरी (' + periodLabel + ')'
-      : 'व्यक्तिगत स्टाफ उपस्थिति समरी (' + periodLabel + ')';
-    document.getElementById('summarySubText').innerText = reportHeading;
-
-    for (var i = 0; i < staffList.length; i++) {
-      var s = staffList[i];
-      if (!isAdmin && s.id !== currentUser.id) continue;
-      if (isAdmin && postFlt !== 'ALL' && s.post !== postFlt) continue;
-      if (isAdmin && singleId !== 'ALL' && s.id !== singleId) continue;
-
-      var pDays = 0, aDays = 0;
-      for (var j = 0; j < attList.length; j++) {
-        var rec = attList[j];
-        if (rec.staffId !== s.id) continue;
-        if (selMonth !== 'ALL' && rec.isoDate && rec.isoDate.slice(5, 7) !== selMonth) continue;
-        if (fromD && rec.isoDate < fromD) continue;
-        if (toD && rec.isoDate > toD) continue;
-
-        if (rec.status === 'उपस्थित (P)') pDays++;
-        else aDays++;
-      }
-
-      var totalDays = pDays + aDays;
-      var percent = totalDays > 0 ? Math.round((pDays / totalDays) * 100) + '%' : '0%';
-
-      var tr = document.createElement('tr');
-      var cells = [s.id, s.name, s.post, periodLabel, totalDays + ' दिन', pDays + ' दिन', aDays + ' दिन', percent];
-      for (var k = 0; k < cells.length; k++) {
-        var td = document.createElement('td');
-        td.innerText = cells[k];
-        if (k === 5) { td.style.color = '#16a34a'; td.style.fontWeight = 'bold'; }
-        if (k === 6) { td.style.color = '#dc2626'; td.style.fontWeight = 'bold'; }
-        tr.appendChild(td);
-      }
-
-      if (isAdmin) {
-        var tdEdit = document.createElement('td');
-        tdEdit.className = 'no-print';
-        var bP = document.createElement('button');
-        bP.className = 'btn b-green'; bP.innerText = '+1 P'; bP.setAttribute('data-sid', s.id);
-        bP.onclick = function() { adminQuickAdjustSummary(this.getAttribute('data-sid'), 'उपस्थित (P)'); };
-        var bA = document.createElement('button');
-        bA.className = 'btn b-red'; bA.innerText = '+1 A'; bA.style.marginLeft = '4px'; bA.setAttribute('data-sid', s.id);
-        bA.onclick = function() { adminQuickAdjustSummary(this.getAttribute('data-sid'), 'अनुपस्थित (A)'); };
-        tdEdit.appendChild(bP); tdEdit.appendChild(bA);
-        tr.appendChild(tdEdit);
-      }
-      tbody.appendChild(tr);
-    }
-  }
-
-  function adminQuickAdjustSummary(staffId, statusText) {
-    var stf = null;
-    for (var i = 0; i < staffList.length; i++) {
-      if (staffList[i].id === staffId) { stf = staffList[i]; break; }
-    }
-    if (!stf) return;
-    attList.push({
-      isoDate: getTodayISO(),
-      time: 'Admin Edit (' + getTodayISO() + ')',
-      staffId: stf.id, name: stf.name, post: stf.post,
-      selfie: 'Admin द्वारा संपादित', map: '', status: statusText
-    });
-    localStorage.setItem('v4_att', JSON.stringify(attList));
-    refreshAttendanceView();
-  }
-
-  function printWithHeader(panelId, titleText) {
-    if (titleText && document.getElementById('prAttTitle')) {
-      document.getElementById('prAttTitle').innerText = titleText;
-    }
-    window.print();
-  }
-
-  function printSummaryReport() {
-    var sName = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
-    var sSess = localStorage.getItem('v4_session') || 'सत्र: 2026-2027';
-    var sealSrc = localStorage.getItem('v4_seal') || 'https://placeholder.com';
-    var subTitle = document.getElementById('summarySubText').innerText;
-    var tblClone = document.getElementById('summaryTable').cloneNode(true);
-
-    var rows = tblClone.querySelectorAll('tr');
-    for (var i = 0; i < rows.length; i++) {
-      if (rows[i].lastElementChild && rows[i].lastElementChild.classList.contains('no-print')) {
-        rows[i].removeChild(rows[i].lastElementChild);
-      }
-    }
-
-    var win = window.open('', '', 'width=900,height=700');
-    win.document.write('<html><head><title>Attendance Summary</title><style>body{font-family:sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{border:1px solid #000;padding:8px;text-align:left;font-size:13px;}th{background:#f1f5f9;}</style></head><body>');
-    win.document.write('<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;"><h2>' + sName + '</h2><p>' + sSess + '</p><h3>STAFF ATTENDANCE SUMMARY REPORT</h3><p><strong>' + subTitle + '</strong></p></div>');
-    win.document.write(tblClone.outerHTML);
-    win.document.write('<div style="display:flex;justify-content:flex-end;margin-top:50px;"><div style="text-align:center;"><img src="' + sealSrc + '" style="width:110px;height:50px;object-fit:contain;display:block;margin:0 auto;"><strong>प्रधानाचार्य</strong><br><small>मुहर एवं हस्ताक्षर</small></div></div>');
-    win.document.write('</body></html>');
-    win.document.close();
-    win.print();
-  }
-
-  function exportExcelWithSign(tableId, fileName, reportTitle) {
-    var sName = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
-    var sSess = localStorage.getItem('v4_session') || 'सत्र: 2026-2027';
-    var tblHtml = document.getElementById(tableId).outerHTML;
-    var fullHtml = '<html><head><meta charset="UTF-8"></head><body>' +
-      '<h2 style="text-align:center;">' + sName + '</h2>' +
-      '<p style="text-align:center;">' + sSess + ' | ' + reportTitle + '</p>' +
-      tblHtml +
-      '<br><br><p style="text-align:right;"><strong>प्रधानाचार्य मुहर एवं हस्ताक्षर: ______________________</strong></p>' +
-      '</body></html>';
-    var a = document.createElement('a');
-    a.href = 'data:application/vnd.ms-excel,' + encodeURIComponent(fullHtml);
-    a.download = fileName + '.xls';
-    a.click();
-  }
-
-  function exportSummaryExcel() {
-    var subTitle = document.getElementById('summarySubText').innerText;
-    exportExcelWithSign('summaryTable', 'Staff_Attendance_Summary', subTitle);
-  }
-
-  function updateDashboardStats() {
-    var todayISO = getTodayISO();
-    var pCount = 0;
-    for (var i = 0; i < attList.length; i++) {
-      if (attList[i].isoDate === todayISO && attList[i].status === 'उपस्थित (P)') pCount++;
-    }
-    document.getElementById('statStaff').innerText = staffList.length + ' / ' + pCount;
-  }
-
-  function openLogin() { document.getElementById('loginModal').style.display = 'flex'; }
-  function closeLogin() { document.getElementById('loginModal').style.display = 'none'; }
-
-  function handleLogin() {
-    var type = document.getElementById('logType').value;
-    var uId = document.getElementById('logUser').value.trim();
-    var pass = document.getElementById('logPass').value.trim();
-    var btns = document.querySelectorAll('#sideMenu button');
-
-    if (type === 'admin') {
-      if (pass !== '1234') { alert('गलत Admin पासवर्ड! 1234 डालें।'); return; }
-      currentUser = { role: 'admin', id: 'ADMIN', name: 'Admin (1234)', mob: '-', post: 'Admin', photo: '' };
-      document.getElementById('hdrUserName').innerText = 'Admin (1234)';
-      document.getElementById('hdrUserRole').innerText = 'पूर्ण नियंत्रण';
-      var sAdminPic = localStorage.getItem('v4_adminPhoto');
-      if (sAdminPic) document.getElementById('hdrUserImg').src = sAdminPic;
-      for (var i = 0; i < btns.length; i++) btns[i].style.display = 'block';
-    } else {
-      var found = null;
-      for (var j = 0; j < staffList.length; j++) {
-        if ((staffList[j].user === uId || staffList[j].mob === uId) && staffList[j].pass === pass) {
-          found = staffList[j]; break;
-        }
-      }
-      if (!found) { alert('गलत यूज़र ID/मोबाइल या पासवर्ड!'); return; }
-      currentUser = { role: 'staff', id: found.id, name: found.name, mob: found.mob, post: found.post, photo: found.photo };
-      document.getElementById('hdrUserName').innerText = found.name;
-      document.getElementById('hdrUserRole').innerText = found.post;
-      if (found.photo) document.getElementById('hdrUserImg').src = found.photo;
-      for (var k = 0; k < btns.length; k++) {
-        btns[k].style.display = btns[k].getAttribute('data-admin') ? 'none' : 'block';
-      }
-      openTab('attPanel');
-    }
-    applyRoleUI();
-    refreshAttendanceView();
-    closeLogin();
-  }
-
-  function openTab(id, btn) {
-    var panels = document.querySelectorAll('.panel');
-    for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
-    document.getElementById(id).classList.add('active');
-    if (btn) {
-      var btns = document.querySelectorAll('.sidebar button');
-      for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
-      btn.classList.add('active');
-    }
-  }
-
-  function sendWA(msg) {
-    var sName = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
-    window.open('https://wa.me' + encodeURIComponent(sName + '\n' + msg), '_blank');
-  }
-
-  window.onload = bootApp;
+  // पेज खुलते ही लाइव डेटा दिखाएं
+  loadLiveAttendance();
 </script>
-// 1. Google Sheet का लिंक यहाँ डालें
-const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbywxY8_gHAQ3nEF6fuSvSgQLB8gOYbyegNXWAlxCF2xXS18ubHQrd1SfcGr5ikh_oPB/exec";
 
-// 2. Google Sheet पर डेटा भेजने का फंक्शन
-function sendToGoogleSheet(dataObject) {
-  fetch(GOOGLE_SHEET_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(dataObject)
-  })
-  .then(() => console.log("Google Sheet में डेटा सेव हो गया!"))
-  .catch(err => console.error("Error:", err));
-}
 </body>
 </html>
