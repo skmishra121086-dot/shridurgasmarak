@@ -665,6 +665,7 @@
   }
 
   function saveMasterSettings() {
+    sendToGoogleSheet({ col1: "नाम", col2: "कक्षा", col3: "फ़ीस", col4: "तारीख" });
     localStorage.setItem('v4_school', document.getElementById('mSchool').value);
     localStorage.setItem('v4_session', document.getElementById('mSession').value);
     localStorage.setItem('v4_color', document.getElementById('mColor').value);
