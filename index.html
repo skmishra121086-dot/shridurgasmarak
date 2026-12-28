@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>स्मार्ट स्कूल एवं स्टाफ ERP सिस्टम (V4 - Geo-Fenced)</title>
+  @media (max-width: 768px) {
+    header { flex-direction: column; gap: 10px; text-align: center; }
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; padding: 6px; }
+    .sidebar button { width: auto; padding: 8px 12px; font-size: 13px; border-left: none; border-bottom: 3px solid transparent; }
+    .main { padding: 10px; }
+    table { display: block; overflow-x: auto; white-space: nowrap; }
+  }
 <style>
   :root {
     --primary: #1e3a8a;
@@ -1442,10 +1450,8 @@
     var sName = localStorage.getItem('v4_school') || 'आदर्श विद्या मंदिर इंटर कॉलेज';
     window.open('https://wa.me' + encodeURIComponent(sName + '\n' + msg), '_blank');
   }
-
-  
- // === GOOGLE SHEET LIVE CLOUD SYNC (100% FIXED) ===
-  const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec";
+ // === GOOGLE SHEET FULL CLOUD SYNC & MOBILE STAFF VIEW ===
+  const GOOGLE_SHEET_API = "const GOOGLE_SHEET_API = "https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec";";
 
   function sendDataToGoogleSheet(payload, successAlert) {
     fetch(GOOGLE_SHEET_API, {
@@ -1454,18 +1460,26 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     })
-    .then(function() {
-      if (successAlert) alert(successAlert);
-    })
-    .catch(function(err) {
-      alert("Google Sheet कनेक्शन त्रुटि: " + err);
-    });
+    .then(function() { if (successAlert) alert(successAlert); })
+    .catch(function(err) { console.log("Cloud Error:", err); });
   }
 
   function syncFromCloud() {
     fetch(GOOGLE_SHEET_API)
       .then(function(res) { return res.json(); })
       .then(function(cloud) {
+        if (cloud.settings && cloud.settings.length > 1) {
+          var st = cloud.settings[1];
+          if (st[0]) localStorage.setItem('v4_school', String(st[0]));
+          if (st[1]) localStorage.setItem('v4_session', String(st[1]));
+          if (st[2]) localStorage.setItem('v4_color', String(st[2]));
+          if (st[3] && String(st[3]).indexOf('data:image') === 0) localStorage.setItem('v4_logo', String(st[3]));
+          if (st[4]) localStorage.setItem('v4_schoolLat', String(st[4]));
+          if (st[5]) localStorage.setItem('v4_schoolLon', String(st[5]));
+          if (st[6]) localStorage.setItem('v4_schoolRadius', String(st[6]));
+          bootApp();
+        }
+
         if (cloud.staff && cloud.staff.length > 1) {
           var loadedStaff = [];
           for (var i = 1; i < cloud.staff.length; i++) {
@@ -1474,7 +1488,7 @@
             loadedStaff.push({
               id: String(r[0]), name: String(r[1]), post: String(r[2]),
               mob: String(r[3]), user: String(r[4]), pass: String(r[5]),
-              photo: "", sign: "", custom: {}
+              photo: r[6] ? String(r[6]) : "", sign: "", custom: {}
             });
           }
           if (loadedStaff.length > 0) {
@@ -1482,20 +1496,16 @@
             localStorage.setItem('v4_staff', JSON.stringify(staffList));
           }
         }
+
         if (cloud.att && cloud.att.length > 1) {
           var loadedAtt = [];
           for (var j = 1; j < cloud.att.length; j++) {
             var a = cloud.att[j];
             if (!a[2]) continue;
             loadedAtt.push({
-              isoDate: String(a[0]).slice(0, 10),
-              time: String(a[1]),
-              staffId: String(a[2]),
-              name: String(a[3]),
-              post: String(a[4]),
-              selfie: String(a[5]),
-              map: String(a[6]),
-              status: String(a[7])
+              isoDate: String(a[0]).slice(0, 10), time: String(a[1]),
+              staffId: String(a[2]), name: String(a[3]), post: String(a[4]),
+              selfie: String(a[5]), map: String(a[6]), status: String(a[7])
             });
           }
           if (loadedAtt.length > 0) {
@@ -1507,61 +1517,118 @@
         renderStaff();
         populateSingleStaffDropdown();
         refreshAttendanceView();
-      })
-      .catch(function(e) { console.log("Sync Error:", e); });
+      }).catch(function(e) { console.log("Sync Error:", e); });
   }
 
-  // Staff सेव करते ही Google Sheet के 'Staff' टैब में भेजें
+  function shrinkPhotoForCloud(dataUrl, callback) {
+    if (!dataUrl || dataUrl.indexOf('data:image') !== 0) { callback(""); return; }
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      c.width = 90; c.height = 90;
+      c.getContext('2d').drawImage(img, 0, 0, 90, 90);
+      callback(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.src = dataUrl;
+  }
+
+  var oldSaveMaster = saveMasterSettings;
+  saveMasterSettings = function() {
+    oldSaveMaster();
+    setTimeout(function() {
+      shrinkPhotoForCloud(localStorage.getItem('v4_logo'), function(smallLogo) {
+        sendDataToGoogleSheet({
+          action: "saveSettings",
+          school: localStorage.getItem('v4_school') || "",
+          session: localStorage.getItem('v4_session') || "",
+          color: localStorage.getItem('v4_color') || "#1e3a8a",
+          logo: smallLogo,
+          lat: localStorage.getItem('v4_schoolLat') || "",
+          lon: localStorage.getItem('v4_schoolLon') || "",
+          radius: localStorage.getItem('v4_schoolRadius') || ""
+        }, "☁️ स्कूल की सेटिंग्स व लोगो सभी स्टाफ के फ़ोन के लिए लाइव अपडेट हो गए!");
+      });
+    }, 600);
+  };
+
   var oldSaveStaff = saveStaff;
   saveStaff = function() {
-    var stfPayload = {
-      action: "saveStaff",
-      id: document.getElementById('stfId').value.trim(),
-      name: document.getElementById('stfName').value.trim(),
-      post: document.getElementById('stfPost').value,
-      mob: document.getElementById('stfMob').value.trim(),
-      user: document.getElementById('stfUser').value.trim(),
-      pass: document.getElementById('stfPass').value.trim()
-    };
+    var stfIdVal = document.getElementById('stfId').value.trim();
+    var stfNameVal = document.getElementById('stfName').value.trim();
+    var stfPostVal = document.getElementById('stfPost').value;
+    var stfMobVal = document.getElementById('stfMob').value.trim();
+    var stfUserVal = document.getElementById('stfUser').value.trim();
+    var stfPassVal = document.getElementById('stfPass').value.trim();
     oldSaveStaff();
-    if (stfPayload.id && stfPayload.name && stfPayload.mob) {
-      sendDataToGoogleSheet(stfPayload, "☁️ डेटा Google Sheet (Staff) में भी भेज दिया गया!");
+    setTimeout(function() {
+      var savedObj = staffList.find(function(x) { return x.id === stfIdVal; });
+      if (savedObj && stfNameVal) {
+        shrinkPhotoForCloud(savedObj.photo, function(smallPic) {
+          sendDataToGoogleSheet({
+            action: "saveStaff",
+            id: stfIdVal, name: stfNameVal, post: stfPostVal,
+            mob: stfMobVal, user: stfUserVal, pass: stfPassVal,
+            photo: smallPic
+          }, "☁️ स्टाफ विवरण व फोटो Google Sheet में लाइव सेव हो गए!");
+        });
+      }
+    }, 600);
+  };
+
+  var origApplyRoleUI = applyRoleUI;
+  applyRoleUI = function() {
+    origApplyRoleUI();
+    var isAdmin = (currentUser.role === 'admin');
+    var sideMenu = document.getElementById('sideMenu');
+    var banner = document.getElementById('ruleBanner');
+
+    if (!isAdmin) {
+      if (sideMenu) sideMenu.style.display = 'none';
+      openTab('attPanel');
+      if (banner) {
+        var todayStr = new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        banner.innerHTML = '<div style="font-size:16px; color:#1e3a8a; background:#dbeafe; padding:8px; border-radius:6px; text-align:center;">📅 आज की तिथि: <strong>' + todayStr + '</strong></div>' +
+          '<div style="margin-top:6px; font-size:12px; color:#166534;">कृपया आज की उपस्थिति लगाने के लिए नीचे कैमरा व GPS चालू करें।</div>';
+      }
+    } else {
+      if (sideMenu) sideMenu.style.display = 'block';
     }
   };
 
-  // Selfie व GPS उपस्थिति लगाते ही Google Sheet के 'Attendance' टैब में भेजें
+  var origRenderAttendanceLog = renderAttendanceLog;
+  renderAttendanceLog = function() {
+    origRenderAttendanceLog();
+    if (currentUser.role !== 'admin') {
+      var todayISO = getTodayISO();
+      var tbody = document.getElementById('attBody');
+      var rows = tbody.querySelectorAll('tr');
+      for (var i = 0; i < rows.length; i++) {
+        var timeCell = rows[i].cells[0];
+        if (timeCell && timeCell.innerText.indexOf(todayISO) === -1) {
+          rows[i].style.display = 'none';
+        }
+      }
+    }
+  };
+
   var oldCaptureSelfie = captureSelfieAndMark;
- 
-
-
-
-
-
-
- captureSelfieAndMark = function() {
+  captureSelfieAndMark = function() {
     oldCaptureSelfie();
     var todayISO = getTodayISO();
     for (var i = attList.length - 1; i >= 0; i--) {
       if (attList[i].staffId === currentUser.id && attList[i].isoDate === todayISO) {
         var r = attList[i];
-        var gpsLink = liveCoords ? ("https://script.google.com/macros/s/AKfycby1YjN50UvTy1ooz5Oy25m_d5-XjxA-GdfgF6B7NzOxq4aHsrGAGdKagPChg2p8i6FO/exec" + liveCoords.lat + "," + liveCoords.lon) : "GPS Verified";
+        var gpsLink = liveCoords ? ("https://google.com" + liveCoords.lat + "," + liveCoords.lon) : "GPS Verified";
         sendDataToGoogleSheet({
-          action: "saveAtt",
-          isoDate: r.isoDate,
-          time: r.time,
-          staffId: r.staffId,
-          name: r.name,
-          post: r.post,
-          selfie: "Selfie & GPS Verified",
-          map: gpsLink,
-          status: r.status
-        }, "☁️ आपकी उपस्थिति Google Sheet में लाइव सेव हो गई!");
+          action: "saveAtt", isoDate: r.isoDate, time: r.time,
+          staffId: r.staffId, name: r.name, post: r.post,
+          selfie: "Selfie & GPS Verified", map: gpsLink, status: r.status
+        }, "☁️ आपकी आज की उपस्थिति Google Sheet में लाइव सेव हो गई!");
         break;
       }
     }
   };
 
-  // Admin द्वारा लगाई गई उपस्थिति भी Google Sheet में भेजें
   var oldMarkSingle = markSingleByAdmin;
   markSingleByAdmin = function(staffId, statusText) {
     oldMarkSingle(staffId, statusText);
@@ -1570,15 +1637,9 @@
       if (attList[i].staffId === staffId && attList[i].isoDate === selDate) {
         var r = attList[i];
         sendDataToGoogleSheet({
-          action: "saveAtt",
-          isoDate: r.isoDate,
-          time: r.time,
-          staffId: r.staffId,
-          name: r.name,
-          post: r.post,
-          selfie: r.selfie,
-          map: "Admin Panel",
-          status: r.status
+          action: "saveAtt", isoDate: r.isoDate, time: r.time,
+          staffId: r.staffId, name: r.name, post: r.post,
+          selfie: r.selfie, map: "Admin Panel", status: r.status
         }, "");
         break;
       }
@@ -1590,6 +1651,6 @@
     syncFromCloud();
   };
 </script>
-
 </body>
 </html>
+  
