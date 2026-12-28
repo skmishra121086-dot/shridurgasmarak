@@ -137,7 +137,7 @@
   <main class="main">
 
     <!-- डैशबोर्ड -->
-    <section id="dashPanel" class="panel active">
+    <section id="dashPanel" class="panel ">
       <div class="panel-head"><h2>स्कूल की लाइव प्रगति रिपोर्ट</h2></div>
       <div class="stats-wrap">
         <div class="stat-circle"><h3 id="statStu">850 / 795</h3><p>1. कुल प्रवेशित छात्र / उपस्थिति</p></div>
@@ -148,7 +148,7 @@
       </div>
     </section>
     <!-- 5. स्टाफ एवं शिक्षक प्रबंधन -->
-    <section id="staffPanel" class="panel">
+    <section id="attPanel" class="panel active">
       <div class="print-only-header">
         <h2 class="pr-school-name">आदर्श विद्या मंदिर इंटर कॉलेज</h2>
         <p class="pr-school-sess">सत्र: 2026-2027</p>
@@ -1581,9 +1581,11 @@
     var isAdmin = (currentUser.role === 'admin');
     var sideMenu = document.getElementById('sideMenu');
     var banner = document.getElementById('ruleBanner');
+    var dashPanel = document.getElementById('dashPanel');
 
     if (!isAdmin) {
       if (sideMenu) sideMenu.style.display = 'none';
+      if (dashPanel) dashPanel.style.display = 'none';
       openTab('attPanel');
       if (banner) {
         var todayStr = new Date().toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
